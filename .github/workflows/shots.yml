@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21', cache: gradle }
+        with: { distribution: temurin, java-version: '21', cache: gradle, cache-dependency-path: app/src/test/resources/robolectric.properties }
       - run: scripts/gradle_ci.sh :app:recordRoborazziDebug --tests '*ScreenshotTest*' --continue
       - name: Commit pictures and the Room schema
         if: always()

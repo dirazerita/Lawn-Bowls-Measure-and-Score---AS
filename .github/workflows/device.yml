@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21', cache: gradle }
+        with: { distribution: temurin, java-version: '21' }
       - name: Start the emulator
         run: nohup scripts/start_emulator.sh ${{ matrix.api }} > /tmp/start.log 2>&1 &
       - run: scripts/gradle_ci.sh :app:assembleDebug :app:assembleDebugAndroidTest
@@ -40,7 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21', cache: gradle }
+        with: { distribution: temurin, java-version: '21' }
       - name: Start the emulator
         run: nohup scripts/start_emulator.sh 36 > /tmp/start.log 2>&1 &
       - run: scripts/gradle_ci.sh :app:assembleNonMinifiedRelease :app:assembleBenchmarkRelease :baselineprofile:assembleNonMinifiedRelease :baselineprofile:assembleBenchmarkRelease
