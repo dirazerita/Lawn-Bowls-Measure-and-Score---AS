@@ -38,31 +38,31 @@ data class BoardColors(
 
 private val Pine = Color(0xFF0B3A2A)
 private val PineDeep = Color(0xFF072619)
-private val PineLine = Color(0xFF3B7459)
+private val PineLine = Color(0xFF5E9C7E)
 private val Cream = Color(0xFFF7F0DC)
 private val CreamPaper = Color(0xFFFBF8EE)
 private val Ink = Color(0xFF12211A)
 private val InkQuiet = Color(0xFF46584E)
 private val Signal = Color(0xFFFFC21A)
 
-private val LightBoard = BoardColors(
+internal val LightBoard = BoardColors(
     board = Pine, onBoard = Cream, onBoardQuiet = Color(0xFFBFD3C6), boardLine = PineLine,
     plate = Cream, onPlate = Ink, plateEdge = Color(0xFFD6CBAC),
     signal = Signal, onSignal = Ink, isOutdoor = false,
 )
 
-private val DarkBoard = LightBoard.copy(
+internal val DarkBoard = LightBoard.copy(
     board = Color(0xFF0F4532), plate = Color(0xFFEDE5CE), plateEdge = Color(0xFFB9AE90),
 )
 
 /** Black on white, because dark digits on a bright screen stay readable when the sun is on it. */
-private val OutdoorBoard = BoardColors(
+internal val OutdoorBoard = BoardColors(
     board = Color.White, onBoard = Color.Black, onBoardQuiet = Color.Black, boardLine = Color.Black,
     plate = Color.White, onPlate = Color.Black, plateEdge = Color.Black,
     signal = Color(0xFFFFD400), onSignal = Color.Black, isOutdoor = true,
 )
 
-private val LightScheme = lightColorScheme(
+internal val LightScheme = lightColorScheme(
     primary = Pine, onPrimary = Cream,
     primaryContainer = Color(0xFFD5E6DB), onPrimaryContainer = Ink,
     secondary = InkQuiet, onSecondary = Color.White,
@@ -80,7 +80,7 @@ private val LightScheme = lightColorScheme(
     errorContainer = Color(0xFFFADCD6), onErrorContainer = Color(0xFF45100D),
 )
 
-private val DarkScheme = darkColorScheme(
+internal val DarkScheme = darkColorScheme(
     primary = Color(0xFFA9D5BC), onPrimary = PineDeep,
     primaryContainer = Color(0xFF17513B), onPrimaryContainer = Cream,
     secondary = Color(0xFFBBCBC0), onSecondary = PineDeep,
@@ -98,7 +98,7 @@ private val DarkScheme = darkColorScheme(
     errorContainer = Color(0xFF7A211A), onErrorContainer = Color(0xFFFFDAD4),
 )
 
-private val OutdoorScheme = lightColorScheme(
+internal val OutdoorScheme = lightColorScheme(
     primary = Color.Black, onPrimary = Color.White,
     primaryContainer = Color.White, onPrimaryContainer = Color.Black,
     secondary = Color.Black, onSecondary = Color.White,

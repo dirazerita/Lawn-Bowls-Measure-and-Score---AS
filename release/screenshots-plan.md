@@ -29,7 +29,7 @@ Photos of a head must be your own. Take them on a real green with plain bowls an
 ## Rules
 
 - No ad may be visible. Turn the connection off before you take the pictures. The ad space stays empty then.
-- Captions stand outside the phone frame, in Barlow Condensed on dark green `#0B3B2A` or cream `#FCF8EC`.
+- Captions stand outside the phone frame, in Barlow Condensed on dark green `#0B3A2A` or cream `#FBF8EE`.
 - Use the same pictures for all five languages. For en-AU and en-NZ take number 7 again with the phone in that language, because the search field reads "pennants" in Australia.
 
 ## Feature graphic, 1024 x 500
