@@ -13,7 +13,7 @@ Drawn in code for this project: the app icon, every icon in `core/ui/src/main/re
 | Barlow, by The Barlow Project Authors | `core/ui/src/main/res/font/barlow_500`, `barlow_700` | SIL Open Font License 1.1, full text in `third_party/Barlow-OFL.txt` |
 | Barlow Condensed, the same authors | `barlow_condensed_600`, `barlow_condensed_700` | The same |
 
-The files were taken from the npm packages `@fontsource/barlow` and `@fontsource/barlow-condensed` and turned from WOFF2 into TTF without other changes. The app names the fonts and the licence under Settings > About.
+The files were taken from the npm packages `@fontsource/barlow` and `@fontsource/barlow-condensed` . The Latin and Latin Extended parts of each weight were joined into one TTF file without other changes. The app names the fonts and the licence under Settings > About.
 
 ## Libraries in the app
 

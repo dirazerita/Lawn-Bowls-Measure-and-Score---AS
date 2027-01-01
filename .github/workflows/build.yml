@@ -30,7 +30,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21' }
+        with: { distribution: temurin, java-version: '21', cache: gradle }
       - run: ./gradlew :core:engine:test --console=plain
 
   android-tests:
@@ -39,7 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21' }
+        with: { distribution: temurin, java-version: '21', cache: gradle }
       - run: ./gradlew testDebugUnitTest --continue --console=plain
       - if: failure()
         run: for m in app core/data core/ads; do python3 scripts/print_test_failures.py $m/build/test-results; done
@@ -53,7 +53,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21' }
+        with: { distribution: temurin, java-version: '21', cache: gradle }
       - run: ./gradlew :app:verifyRoborazziDebug --tests '*ScreenshotTest*' --console=plain
 
   lint:
@@ -62,7 +62,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21' }
+        with: { distribution: temurin, java-version: '21', cache: gradle }
       - run: ./gradlew lintDebug --continue --console=plain
       - name: Findings
         if: always()
@@ -75,7 +75,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21' }
+        with: { distribution: temurin, java-version: '21', cache: gradle }
       - name: Without release values the build stops with a clear message
         run: |
           if ./gradlew :app:assembleRelease --console=plain > out.txt 2>&1; then echo "ERROR it built"; exit 1; fi
