@@ -138,7 +138,7 @@ Targets: median under 3 mm, 95th percentile under 8 mm, winner right in 98% of t
 | Release build without these values | GitHub | stops and lists all nine missing names, as it should |
 | Sample ad ID in the release APK or bundle | GitHub | none found, the made-up IDs are in place |
 | 16 KB memory pages: every 64-bit library and the APK's alignment | GitHub | passed |
-| Flows on emulators, Android 8.0 (API 26) and Android 16 (API 36): a full match with Wi-Fi and mobile data off, rotation and restart of the page with an open match, delete and undo of an end, camera refused, a photo taken, marked by hand and deleted, every page opens, PDF with one page and with several | GitHub | @@R1@@ |
+| Flows on emulators, Android 8.0 (API 26) and Android 16 (API 36): a full match, rotation and restart of the page with an open match, delete and undo of an end, camera refused, a photo taken, marked by hand and deleted, every page opens, PDF with one page and with several | GitHub | all 7 passed on both. On Android 16 the match ran with no network at all, and the test checks that. The Android 8 emulator cannot switch its network off, so there the match ran online and Google's test ad showed after the match was saved. |
 | Process death: Android stops the app in the background, the same card comes back. Runs on the R8 build. | GitHub, API 36 | passed |
 | Baseline profile | GitHub, API 36 | made in 7:46 min and stored in `app/src/release/generated`, 43,941 rules |
 | Cold start of the R8 build, for information | GitHub, emulator without a graphics card | 500 to 604 ms in six starts. A mid-range phone is not measured. |
@@ -168,7 +168,7 @@ Found and fixed by these tests: Australian words on British phones, digits cut o
 | Wrapper files committed, `OPEN_IN_ANDROID_STUDIO.md` | done | |
 | Owner confirms Open, sync, Run | **open** | first line of "Needs owner check" |
 | `test lint assembleDebug`, and release tasks with test values | done | jobs `android-tests`, `engine-tests`, `lint`, `fresh-clone`, `release` |
-| Works in airplane mode | done | `AppFlowTest` a: a full match with Wi-Fi and mobile data off. Measuring uses no network call. |
+| Works in airplane mode | done | `AppFlowTest` a: a full match on Android 16 with Wi-Fi and mobile data off and no network left. Measuring uses no network call. |
 | `AdPolicy` tests cover every hard limit | done | `AdPolicyTest` (15 tests) |
 | No sample ad ID in the release | done | `scripts/check_release.sh` |
 | All launch languages complete | done | `RulesTest`. British text is the base, regions change only what differs |
