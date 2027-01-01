@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21', cache: gradle }
-      - run: ./gradlew :core:engine:test --console=plain
+      - run: scripts/gradle_ci.sh :core:engine:test
 
   android-tests:
     runs-on: ubuntu-latest
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21', cache: gradle }
-      - run: ./gradlew testDebugUnitTest --continue --console=plain
+      - run: scripts/gradle_ci.sh testDebugUnitTest --continue
       - if: failure()
         run: for m in app core/data core/ads; do python3 scripts/print_test_failures.py $m/build/test-results; done
 
@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21', cache: gradle }
-      - run: ./gradlew :app:verifyRoborazziDebug --tests '*ScreenshotTest*' --console=plain
+      - run: scripts/gradle_ci.sh :app:verifyRoborazziDebug --tests '*ScreenshotTest*'
 
   lint:
     runs-on: ubuntu-latest
@@ -63,7 +63,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21', cache: gradle }
-      - run: ./gradlew lintDebug --continue --console=plain
+      - run: scripts/gradle_ci.sh lintDebug --continue
       - name: Findings
         if: always()
         run: find . -name 'lint-results-*.txt' -exec sh -c 'echo "== $1"; cat "$1"' _ {} \;
@@ -93,6 +93,6 @@ jobs:
           RELEASE_KEY_PASSWORD: temporary-ci-only
         run: |
           keytool -genkeypair -keystore "$RELEASE_STORE_FILE" -storepass "$RELEASE_STORE_PASSWORD" -alias ci -keyalg RSA -keysize 2048 -validity 2 -dname "CN=ci"
-          ./gradlew :app:assembleRelease :app:bundleRelease --console=plain
+          scripts/gradle_ci.sh :app:assembleRelease :app:bundleRelease
       - name: Inspect
         run: scripts/check_release.sh

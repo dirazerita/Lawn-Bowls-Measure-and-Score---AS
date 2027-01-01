@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21', cache: gradle }
-      - run: ./gradlew :app:recordRoborazziDebug --tests '*ScreenshotTest*' --console=plain --continue
+      - run: scripts/gradle_ci.sh :app:recordRoborazziDebug --tests '*ScreenshotTest*' --continue
       - name: Commit pictures and the Room schema
         if: always()
         run: |
