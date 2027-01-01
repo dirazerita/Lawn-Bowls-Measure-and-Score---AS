@@ -17,6 +17,8 @@ class SceneOptions(
     val heightPx: Int = 2048,
     /** Real bowls are 3% to 12% narrower across the rings. False renders perfect balls. */
     val ovalBowls: Boolean = true,
+    /** When set, the two nearest bowls belong to different sides and differ by at most this much. */
+    val contestMm: Double? = null,
 )
 
 /** Random heads: 2 to 8 bowls from two teams within about 70 cm of the jack. */
@@ -75,7 +77,13 @@ object RandomScenes {
             val side = bowls.size % 2
             val rad = (teamSize[side] + r.nextGaussian() * 0.5) / 2
             val a = u(0.0, 2 * Math.PI)
-            val d = 100.0 + 620.0 * Math.pow(r.nextDouble(), 0.8)
+            val contest = o.contestMm
+            val d = when {
+                contest == null -> 100.0 + 620.0 * Math.pow(r.nextDouble(), 0.8)
+                bowls.isEmpty() -> u(150.0, 400.0)
+                bowls.size == 1 -> hypot(bowls[0].x - jx, bowls[0].y - jy) + u(-contest, contest)
+                else -> hypot(bowls[0].x - jx, bowls[0].y - jy) + u(60.0, 300.0)
+            }
             val x = jx + cos(a) * d
             val y = jy + sin(a) * d
             if (!inView(x, y, rad)) continue

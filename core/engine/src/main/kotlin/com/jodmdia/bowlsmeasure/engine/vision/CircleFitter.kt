@@ -56,13 +56,13 @@ class CircleFitter(private val image: PixelPlanes, private val camera: CameraInt
         var r = coarse.r
 
         var last: Refined? = null
-        repeat(2) { pass ->
+        repeat(if (allowOval) 3 else 2) { pass ->
             if (!image.contains(cu, cv)) return null
             val view = LocalView(camera, cu, cv)
             val span = if (pass == 0) 0.22 else 0.14
             val peaks = castRays(view, r, max(minRadius * 0.95, r * (1 - span)), min(maxRadius * 1.05, r * (1 + span)))
-            val seedCircle = ransac(peaks, r, Random(seed + pass)) ?: return null
-            val refined = refine(peaks, seedCircle, allowOval) ?: return null
+            val shape = ransac(peaks, r, allowOval, Random(seed + pass)) ?: return null
+            val refined = refine(peaks, shape, allowOval) ?: return null
             view.toImage(refined.x, refined.y).let { cu = it.x; cv = it.y }
             r = refined.mean
             last = refined
@@ -138,17 +138,20 @@ class CircleFitter(private val image: PixelPlanes, private val camera: CameraInt
             val inner = view.toImage(x + (r - blur) * ca, y + (r - blur) * sa)
             val outer = view.toImage(x + (r + blur) * ca, y + (r + blur) * sa)
             val dl = image.sampleLuma(outer.x, outer.y) - image.sampleLuma(inner.x, inner.y)
-            val dc = image.sampleChroma(outer.x, outer.y) - image.sampleChroma(inner.x, inner.y)
-            sum += min(max(abs(dl), abs(dc)), EDGE_CAP)
+            // Colour leaves the surface only towards the inside of a ball, so its sign counts.
+            val dc = image.sampleOffSurface(inner.x, inner.y) - image.sampleOffSurface(outer.x, outer.y)
+            sum += COLOUR_TRUST * dc.coerceIn(-EDGE_CAP * 0.3, EDGE_CAP) + (1 - COLOUR_TRUST) * min(abs(dl), EDGE_CAP)
         }
         return sum / COARSE_RAYS
     }
 
     // ---- 2. rays ------------------------------------------------------------------------------
 
-    private class Peak(val ray: Int, val a: Double, val r: Double, val strength: Double) {
-        val x = r * cos(a)
-        val y = r * sin(a)
+    private class Peak(val ray: Int, a: Double, val r: Double, val strength: Double) {
+        val ct = cos(a)
+        val st = sin(a)
+        val x = r * ct
+        val y = r * st
     }
 
     private fun castRays(view: LocalView, r: Double, lo: Double, hi: Double): List<Peak> {
@@ -156,8 +159,8 @@ class CircleFitter(private val image: PixelPlanes, private val camera: CameraInt
         val n = ((hi - lo) / SAMPLE_STEP).toInt() + 1
         if (n < 8) return peaks
         val luma = DoubleArray(n)
-        val chroma = DoubleArray(n)
-        val g = DoubleArray(n)
+        val colour = DoubleArray(n)
+        val g = Array(2) { DoubleArray(n) }
         val rays = (2 * PI * r / 1.6).toInt().coerceIn(48, 180)
         for (ray in 0 until rays) {
             val a = 2 * PI * ray / rays
@@ -170,20 +173,23 @@ class CircleFitter(private val image: PixelPlanes, private val camera: CameraInt
                 for (k in -1..1) {
                     val p = view.toImage(q * ca - k * 0.7 * sa, q * sa + k * 0.7 * ca)
                     l += image.sampleLuma(p.x, p.y)
-                    c += image.sampleChroma(p.x, p.y)
+                    c += image.sampleOffSurface(p.x, p.y)
                 }
                 luma[i] = l / 3
-                chroma[i] = c / 3
+                colour[i] = c / 3
             }
             for (i in 0 until n) {
-                g[i] = max(abs(slope(luma, i)), abs(slope(chroma, i)))
+                g[0][i] = COLOUR_GAIN * max(0.0, -slope(colour, i))
+                g[1][i] = abs(slope(luma, i))
             }
             val found = ArrayList<Peak>()
-            for (i in 1 until n - 1) {
-                if (g[i] < MIN_EDGE || g[i] < g[i - 1] || g[i] <= g[i + 1]) continue
-                val d = g[i - 1] - 2 * g[i] + g[i + 1]
-                val shift = if (abs(d) < 1e-9) 0.0 else 0.5 * (g[i - 1] - g[i + 1]) / d
-                found += Peak(ray, a, lo + (i + shift) * SAMPLE_STEP, g[i])
+            for (e in g) for (i in 1 until n - 1) {
+                if (e[i] < MIN_EDGE || e[i] < e[i - 1] || e[i] <= e[i + 1]) continue
+                val d = e[i - 1] - 2 * e[i] + e[i + 1]
+                val shift = if (abs(d) < 1e-9) 0.0 else 0.5 * (e[i - 1] - e[i + 1]) / d
+                // Just outside the real outline there is only the surface. Inside it, past a ring, there is more bowl.
+                val beyond = colour[min(n - 1, i + BEYOND)] / SURFACE_SPREAD
+                found += Peak(ray, a, lo + (i + shift) * SAMPLE_STEP, e[i] * (0.25 + 0.75 * exp(-beyond * beyond)))
             }
             found.sortByDescending { it.strength }
             peaks += found.take(PEAKS_PER_RAY)
@@ -203,45 +209,72 @@ class CircleFitter(private val image: PixelPlanes, private val camera: CameraInt
 
     // ---- 3. RANSAC ----------------------------------------------------------------------------
 
-    private fun ransac(peaks: List<Peak>, r0: Double, random: Random): Circle? {
+    /**
+     * An outline around the view centre: `r + dx cos t + dy sin t + c cos 2t + s sin 2t`.
+     * [dx], [dy] move the centre, [c], [s] make it oval.
+     */
+    private class Shape(val r: Double, val dx: Double, val dy: Double, val c: Double, val s: Double) {
+        fun at(ct: Double, st: Double) = r + dx * ct + dy * st + c * (ct * ct - st * st) + s * 2 * st * ct
+    }
+
+    private fun ransac(peaks: List<Peak>, r0: Double, oval: Boolean, random: Random): Shape? {
         if (peaks.size < 12) return null
         val rays = peaks.maxOf { it.ray } + 1
         val tol = max(0.9, r0 * 0.03)
-        var best: Circle? = null
+        val m = if (oval) 5 else 3
+        var best: Shape? = null
         var bestScore = 0.0
         val seen = DoubleArray(rays)
-        repeat(RANSAC_ROUNDS) {
-            val a = peaks[random.nextInt(peaks.size)]
-            val b = peaks[random.nextInt(peaks.size)]
-            val c = peaks[random.nextInt(peaks.size)]
-            val circle = through(a, b, c) ?: return@repeat
-            if (circle.r < r0 * 0.7 || circle.r > r0 * 1.4 || hypot(circle.x, circle.y) > r0 * 0.5) return@repeat
+        val a = Array(m) { DoubleArray(m + 1) }
+        repeat(if (oval) RANSAC_ROUNDS * 3 else RANSAC_ROUNDS) {
+            for (row in a) {
+                val p = peaks[random.nextInt(peaks.size)]
+                row[0] = 1.0
+                row[1] = p.ct
+                row[2] = p.st
+                if (oval) {
+                    row[3] = p.ct * p.ct - p.st * p.st
+                    row[4] = 2 * p.st * p.ct
+                }
+                row[m] = p.r
+            }
+            if (!eliminate(a)) return@repeat
+            val k = Shape(a[0][m], a[1][m], a[2][m], if (oval) a[3][m] else 0.0, if (oval) a[4][m] else 0.0)
+            if (k.r < r0 * 0.7 || k.r > r0 * 1.4) return@repeat
+            if (hypot(k.dx, k.dy) > r0 * 0.5 || hypot(k.c, k.s) > k.r * MAX_OVAL) return@repeat
             seen.fill(0.0)
             for (p in peaks) {
-                val d = abs(hypot(p.x - circle.x, p.y - circle.y) - circle.r)
+                val d = abs(p.r - k.at(p.ct, p.st))
                 if (d < tol) {
-                    val w = (1 - (d / tol) * (d / tol)) * min(1.0, p.strength / (MIN_EDGE * 3))
+                    val w = (1 - (d / tol) * (d / tol)) * min(1.0, p.strength / (MIN_EDGE * 4))
                     if (w > seen[p.ray]) seen[p.ray] = w
                 }
             }
             val score = seen.sum()
             if (score > bestScore) {
                 bestScore = score
-                best = circle
+                best = k
             }
         }
         return best
     }
 
-    private fun through(a: Peak, b: Peak, c: Peak): Circle? {
-        val d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y))
-        if (abs(d) < 1.0) return null
-        val a2 = a.x * a.x + a.y * a.y
-        val b2 = b.x * b.x + b.y * b.y
-        val c2 = c.x * c.x + c.y * c.y
-        val x = (a2 * (b.y - c.y) + b2 * (c.y - a.y) + c2 * (a.y - b.y)) / d
-        val y = (a2 * (c.x - b.x) + b2 * (a.x - c.x) + c2 * (b.x - a.x)) / d
-        return Circle(x, y, hypot(a.x - x, a.y - y))
+    /** Solves the small system in place. The answer ends up in the last column. */
+    private fun eliminate(a: Array<DoubleArray>): Boolean {
+        val n = a.size
+        for (c in 0 until n) {
+            var pivot = c
+            for (r in c + 1 until n) if (abs(a[r][c]) > abs(a[pivot][c])) pivot = r
+            if (abs(a[pivot][c]) < 1e-3) return false
+            val t = a[c]; a[c] = a[pivot]; a[pivot] = t
+            val d = a[c][c]
+            for (j in c..n) a[c][j] /= d
+            for (r in 0 until n) if (r != c) {
+                val k = a[r][c]
+                for (j in c..n) a[r][j] -= k * a[c][j]
+            }
+        }
+        return true
     }
 
     // ---- 4. least squares ---------------------------------------------------------------------
@@ -262,14 +295,16 @@ class CircleFitter(private val image: PixelPlanes, private val camera: CameraInt
      * Around its own centre, a slightly oval outline is `r + c cos 2t + s sin 2t`, and a wrong centre
      * adds `dx cos t + dy sin t`. Both are linear, so each round solves one small linear system.
      */
-    private fun refine(peaks: List<Peak>, start: Circle, oval: Boolean): Refined? {
+    private fun refine(peaks: List<Peak>, start: Shape, oval: Boolean): Refined? {
         val rays = peaks.maxOf { it.ray } + 1
         val m = if (oval) 5 else 3
-        var x = start.x
-        var y = start.y
+        var x = start.dx
+        var y = start.dy
         val p = DoubleArray(5)
         p[0] = start.r
-        var tol = max(1.6, start.r * if (oval) 0.07 else 0.045)
+        p[3] = start.c
+        p[4] = start.s
+        var tol = max(1.6, start.r * 0.045)
         var cov = Array(m) { DoubleArray(m) }
         var used = 0
         var residual = 0.0
@@ -360,7 +395,15 @@ class CircleFitter(private val image: PixelPlanes, private val camera: CameraInt
         private const val EDGE_CAP = 45.0
         private const val MIN_EDGE = 5.0
         private const val SAMPLE_STEP = 0.5
-        private const val PEAKS_PER_RAY = 3
+        private const val PEAKS_PER_RAY = 4
+
+        /** Weight of colour against brightness: in the first search, and when edges compete on one ray. */
+        private const val COLOUR_TRUST = 0.7
+        private const val COLOUR_GAIN = 1.6
+
+        /** How far outside an edge, in samples, the surface is looked for, and how much its colour varies. */
+        private const val BEYOND = 6
+        private const val SURFACE_SPREAD = 20.0
         private const val RANSAC_ROUNDS = 220
         private const val ROUNDS = 7
         private const val MAX_OVAL = 0.1

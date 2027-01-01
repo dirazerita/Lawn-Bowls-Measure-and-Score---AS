@@ -54,7 +54,7 @@ object Simulation {
 
     fun one(seed: Long, options: SceneOptions, knownBowlSize: Boolean, measurer: HeadMeasurer): SceneReport {
         val (scene, sides) = RandomScenes.scene(seed, options)
-        val image = SceneRenderer.render(scene)
+        val image = SceneRenderer.render(scene, fullFrame = false)
         return measure(seed, scene, sides, image, knownBowlSize, measurer)
     }
 

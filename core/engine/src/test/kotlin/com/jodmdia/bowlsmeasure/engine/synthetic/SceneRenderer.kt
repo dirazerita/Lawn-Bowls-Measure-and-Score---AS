@@ -96,7 +96,8 @@ class TrueScene(
 /** A small ray tracer: textured grass, sunlight, shadows, shiny ringed bowls, lens blur and sensor noise. */
 object SceneRenderer {
 
-    fun render(s: TrueScene): PixelPlanes {
+    /** @param fullFrame false skips pixels far from every ball, which is faster and enough for the edge fit. */
+    fun render(s: TrueScene, fullFrame: Boolean = true): PixelPlanes {
         val w = s.camera.width
         val h = s.camera.height
         val red = FloatArray(w * h)
@@ -104,43 +105,64 @@ object SceneRenderer {
         val blue = FloatArray(w * h)
         val balls = s.bowls + s.jack
         val boxes = balls.map { box(s, it) }
-        val out = DoubleArray(3)
-        for (y in 0 until h) for (x in 0 until w) {
-            val i = y * w + x
-            val near = boxes.any { x >= it[0] && x <= it[2] && y >= it[1] && y <= it[3] }
-            if (near) {
-                var r = 0.0
-                var g = 0.0
-                var b = 0.0
-                for (sy in 0 until SUB) for (sx in 0 until SUB) {
-                    trace(s, balls, x + (sx + 0.5) / SUB - 0.5, y + (sy + 0.5) / SUB - 0.5, out)
-                    r += out[0]; g += out[1]; b += out[2]
-                }
-                red[i] = (r / (SUB * SUB)).toFloat()
-                green[i] = (g / (SUB * SUB)).toFloat()
-                blue[i] = (b / (SUB * SUB)).toFloat()
-            } else {
-                trace(s, emptyList(), x.toDouble(), y.toDouble(), out)
-                red[i] = out[0].toFloat(); green[i] = out[1].toFloat(); blue[i] = out[2].toFloat()
+        val active = BooleanArray(w * h) { fullFrame }
+        if (!fullFrame) for (b in boxes) {
+            val m = (b[2] - b[0]) / 4
+            for (y in max(0, b[1] - m)..min(h - 1, b[3] + m)) {
+                val from = y * w + (b[0] - m).coerceIn(0, w - 1)
+                active.fill(true, from, y * w + (b[2] + m).coerceIn(0, w - 1) + 1)
             }
         }
-        val rnd = Random(s.seed)
-        val luma = FloatArray(w * h)
-        val chroma = FloatArray(w * h)
-        for (c in listOf(red, green, blue)) blur(c, w, h, s.blur)
-        for (i in luma.indices) {
-            val r = quantize(red[i] + rnd.nextGaussian() * s.noise)
-            val g = quantize(green[i] + rnd.nextGaussian() * s.noise)
-            val b = quantize(blue[i] + rnd.nextGaussian() * s.noise)
-            luma[i] = 0.299f * r + 0.587f * g + 0.114f * b
-            chroma[i] = r - g
+        val out = DoubleArray(3)
+        val near = ArrayList<TrueBall>(balls.size)
+        // What each pixel centre sees: 0 sunlit grass, 1 shaded grass, 2 and up a ball.
+        val kind = ByteArray(w * h)
+        for (y in 0 until h) for (x in 0 until w) {
+            val i = y * w + x
+            if (!active[i]) continue
+            near.clear()
+            for (k in balls.indices) {
+                val b = boxes[k]
+                if (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) near += balls[k]
+            }
+            kind[i] = trace(s, near, balls, x.toDouble(), y.toDouble(), out).toByte()
+            red[i] = out[0].toFloat(); green[i] = out[1].toFloat(); blue[i] = out[2].toFloat()
         }
-        return PixelPlanes(w, h, luma, chroma)
+        // Only edges need more than one sample per pixel.
+        for (y in 1 until h - 1) for (x in 1 until w - 1) {
+            val i = y * w + x
+            if (!active[i]) continue
+            val k = kind[i]
+            if (k == kind[i - 1] && k == kind[i + 1] && k == kind[i - w] && k == kind[i + w]) continue
+            var r = 0.0
+            var g = 0.0
+            var b = 0.0
+            for (sy in 0 until SUB) for (sx in 0 until SUB) {
+                trace(s, balls, balls, x + (sx + 0.5) / SUB - 0.5, y + (sy + 0.5) / SUB - 0.5, out)
+                r += out[0]; g += out[1]; b += out[2]
+            }
+            red[i] = (r / (SUB * SUB)).toFloat()
+            green[i] = (g / (SUB * SUB)).toFloat()
+            blue[i] = (b / (SUB * SUB)).toFloat()
+        }
+        var n = Random(s.seed).nextInt(NOISE.size)
+        for (c in listOf(red, green, blue)) blur(c, w, h, s.blur, active)
+        // Pixels that are left out take the plain colour of the grass.
+        val argb = IntArray(w * h) { (78 * 2 / 3 shl 16) or (138 * 2 / 3 shl 8) or (52 * 2 / 3) }
+        for (i in argb.indices) {
+            if (!active[i]) continue
+            val r = quantize(red[i] + NOISE[n++ and NOISE.lastIndex] * s.noise)
+            val g = quantize(green[i] + NOISE[n++ and NOISE.lastIndex] * s.noise)
+            val b = quantize(blue[i] + NOISE[n++ and NOISE.lastIndex] * s.noise)
+            argb[i] = (r shl 16) or (g shl 8) or b
+        }
+        return PixelPlanes.fromArgb(argb, w, h)
     }
 
     private const val SUB = 4
+    private val NOISE = Random(5).let { r -> FloatArray(1 shl 20) { r.nextGaussian().toFloat() } }
 
-    private fun quantize(v: Double) = Math.round(v.coerceIn(0.0, 255.0)).toFloat()
+    private fun quantize(v: Double) = Math.round(v.coerceIn(0.0, 255.0)).toInt()
 
     /** Pixel box that holds the ball and its shadow. */
     private fun box(s: TrueScene, b: TrueBall): IntArray {
@@ -157,7 +179,15 @@ object SceneRenderer {
         )
     }
 
-    private fun trace(s: TrueScene, balls: List<TrueBall>, u: Double, v: Double, out: DoubleArray) {
+    /** Writes the colour seen at a pixel to [out] and returns what was hit. */
+    private fun trace(
+        s: TrueScene,
+        balls: List<TrueBall>,
+        all: List<TrueBall>,
+        u: Double,
+        v: Double,
+        out: DoubleArray,
+    ): Int {
         val ray = s.tilt.apply(s.camera.ray(u, v))
         // Levelled camera coordinates have z down. World has z up, with the camera at (0, 0, height).
         val dx = ray.x
@@ -185,7 +215,7 @@ object SceneRenderer {
             out[0] = 78.0 * light * n
             out[1] = 138.0 * light * n
             out[2] = 52.0 * light * n
-            return
+            return if (lit) 0 else 1
         }
         // Surface normal and the ball's own axes.
         val ca = cos(hit.heading)
@@ -218,6 +248,7 @@ object SceneRenderer {
         out[0] = r * light + 230 * spec
         out[1] = g * light + 230 * spec
         out[2] = b * light + 225 * spec
+        return 2 + all.indexOf(hit)
     }
 
     private fun intersect(b: TrueBall, ox: Double, oy: Double, oz: Double, dx: Double, dy: Double, dz: Double): Double {
@@ -260,7 +291,7 @@ object SceneRenderer {
         return ((h xor (h ushr 16)) and 0xffff) / 65535.0
     }
 
-    private fun blur(p: FloatArray, w: Int, h: Int, sigma: Double) {
+    private fun blur(p: FloatArray, w: Int, h: Int, sigma: Double, active: BooleanArray) {
         if (sigma <= 0.05) return
         val rad = min(4, (sigma * 3).toInt() + 1)
         val k = FloatArray(2 * rad + 1) { kotlin.math.exp(-(it - rad) * (it - rad) / (2 * sigma * sigma)).toFloat() }
@@ -268,6 +299,7 @@ object SceneRenderer {
         for (i in k.indices) k[i] /= sum
         val t = FloatArray(p.size)
         for (y in 0 until h) for (x in 0 until w) {
+            if (!active[y * w + x]) continue
             var a = 0f
             for (j in -rad..rad) a += k[j + rad] * p[y * w + (x + j).coerceIn(0, w - 1)]
             t[y * w + x] = a
@@ -275,6 +307,7 @@ object SceneRenderer {
         for (y in 0 until h) {
             val row = y * w
             for (x in 0 until w) {
+                if (!active[row + x]) continue
                 var a = 0f
                 for (j in -rad..rad) a += k[j + rad] * t[(y + j).coerceIn(0, h - 1) * w + x]
                 p[row + x] = a
