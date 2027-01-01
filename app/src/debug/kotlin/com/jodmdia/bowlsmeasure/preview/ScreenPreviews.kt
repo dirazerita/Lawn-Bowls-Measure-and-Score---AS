@@ -1,20 +1,27 @@
 package com.jodmdia.bowlsmeasure.preview
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import com.jodmdia.bowlsmeasure.camera.CameraScreen
 import com.jodmdia.bowlsmeasure.camera.CameraUi
 import com.jodmdia.bowlsmeasure.camera.PermissionScreen
 import com.jodmdia.bowlsmeasure.core.data.AppSettings
+import com.jodmdia.bowlsmeasure.core.data.SavedMatch
 import com.jodmdia.bowlsmeasure.core.ui.BowlsTheme
+import com.jodmdia.bowlsmeasure.core.ui.TeamColour
 import com.jodmdia.bowlsmeasure.engine.camera.Vec3
 import com.jodmdia.bowlsmeasure.engine.score.Side
 import com.jodmdia.bowlsmeasure.engine.stats.Statistics
@@ -37,6 +44,8 @@ import com.jodmdia.bowlsmeasure.score.ScoreUi
 import com.jodmdia.bowlsmeasure.settings.SettingsScreen
 import com.jodmdia.bowlsmeasure.setup.SetupScreen
 import com.jodmdia.bowlsmeasure.setup.SetupUi
+import com.jodmdia.bowlsmeasure.share.ClubStyle
+import com.jodmdia.bowlsmeasure.share.ScorecardPainter
 import com.jodmdia.bowlsmeasure.share.ShareChoices
 
 @Composable
@@ -129,6 +138,25 @@ fun EditEndPreview() = Show { Column { EditEnd(SampleData.running.card.ends[2], 
 @Preview(widthDp = 390)
 @Composable
 fun SharePreview() = Show { ShareChoices(false, null, true, {}, {}, {}) }
+
+/** The picture that leaves the app when the card is shared. */
+@Composable
+private fun SharedCard(match: SavedMatch, club: ClubStyle?) {
+    val context = LocalContext.current
+    Image(remember { ScorecardPainter(context, match.card, club).toBitmap(1240).asImageBitmap() }, null, Modifier.fillMaxWidth())
+}
+
+@Preview(widthDp = 600)
+@Composable
+fun SharedCardPreview() = SharedCard(SampleData.finished, null)
+
+@Preview(widthDp = 600)
+@Composable
+fun SharedSetsPreview() = SharedCard(SampleData.sets, null)
+
+@Preview(widthDp = 600)
+@Composable
+fun SharedClubCardPreview() = SharedCard(SampleData.running, ClubStyle("Riverside Bowls Club", TeamColour.GREEN, TeamColour.YELLOW, null))
 
 @Preview(widthDp = 390, heightDp = 2000)
 @Composable

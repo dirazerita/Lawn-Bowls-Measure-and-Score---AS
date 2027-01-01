@@ -6,7 +6,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: shots-${{ github.ref }}
+  group: shots-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[shots]') }}
   cancel-in-progress: true
 jobs:
   record:

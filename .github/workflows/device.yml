@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: device-${{ github.ref }}
+  group: device-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[device]') }}
   cancel-in-progress: true
 jobs:
   app-tests:
