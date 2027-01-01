@@ -10,6 +10,7 @@ import android.graphics.pdf.PdfDocument
 import android.text.TextPaint
 import android.text.TextUtils
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.createBitmap
 import com.jodmdia.bowlsmeasure.R
 import com.jodmdia.bowlsmeasure.core.ui.TeamColour
 import com.jodmdia.bowlsmeasure.core.ui.boardTypeface
@@ -84,7 +85,7 @@ class ScorecardPainter(private val context: Context, private val card: Scorecard
     fun toBitmap(width: Int = 1240): Bitmap {
         val height = headHeight() + TABLE_HEAD + lines.size * ROW + setBreaks(0, lines.size) * SET_ROW + FOOT + MARGIN
         val k = width / PAGE_W
-        val b = Bitmap.createBitmap(width, (height * k).toInt(), Bitmap.Config.ARGB_8888)
+        val b = createBitmap(width, (height * k).toInt())
         val c = Canvas(b)
         c.drawColor(Color.WHITE)
         c.scale(k, k)

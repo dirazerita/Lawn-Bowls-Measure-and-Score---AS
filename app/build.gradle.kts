@@ -111,6 +111,8 @@ android {
         checkDependencies = true
         // The build pins versions on purpose. PROGRESS.md says when each was checked.
         disable += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+        // values-en and the regional folders hold only the words that differ. RulesTest checks them instead.
+        disable += "MissingTranslation"
     }
 }
 

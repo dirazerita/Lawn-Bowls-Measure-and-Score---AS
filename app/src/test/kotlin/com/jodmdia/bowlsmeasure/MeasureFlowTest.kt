@@ -18,6 +18,8 @@ import com.jodmdia.bowlsmeasure.engine.score.MatchSettings
 import com.jodmdia.bowlsmeasure.engine.score.Side
 import com.jodmdia.bowlsmeasure.engine.synthetic.RandomScenes
 import com.jodmdia.bowlsmeasure.engine.synthetic.SceneRenderer
+import com.jodmdia.bowlsmeasure.engine.synthetic.TrueBall
+import com.jodmdia.bowlsmeasure.engine.synthetic.TrueScene
 import com.jodmdia.bowlsmeasure.measure.MeasureUi
 import com.jodmdia.bowlsmeasure.measure.MeasureViewModel
 import com.jodmdia.bowlsmeasure.measure.PhotoLoader
@@ -89,7 +91,7 @@ class MeasureFlowTest {
     private suspend fun MeasureViewModel.ready(test: (MeasureUi.Ready) -> Boolean) = withTimeout(60_000) { ui.filterIsInstance<MeasureUi.Ready>().first { test(it) } }
 
     /** Saves the scene as the camera would: sideways pixels plus the turn that makes them upright. */
-    private suspend fun store(seed: Long, turn: Int): Pair<String, com.jodmdia.bowlsmeasure.engine.synthetic.TrueScene> {
+    private suspend fun store(seed: Long, turn: Int): Pair<String, TrueScene> {
         val (scene, _) = RandomScenes.scene(seed)
         val argb = SceneRenderer.renderArgb(scene)
         for (i in argb.indices) argb[i] = argb[i] or (0xFF shl 24)
@@ -105,6 +107,7 @@ class MeasureFlowTest {
     @Test
     fun `a photo file becomes the right result`() = runBlocking {
         val errors = ArrayList<Double>()
+        var extra = 0
         for ((seed, turn) in listOf(9001L to 0, 9002L to 90, 9003L to 270, 9004L to 90)) {
             val (id, scene) = store(seed, turn)
             val vm = viewModel(id, -1L)
@@ -112,17 +115,24 @@ class MeasureFlowTest {
             assertEquals("nothing counts before the circles are confirmed", null, (vm.ui.value as MeasureUi.Ready).result)
             vm.confirm()
             val r = vm.ready { it.result != null }
-            println("RESULT scene $seed turned $turn: ${r.draft.bowls.size} circles for ${scene.bowls.size} bowls")
+            val found = HashSet<TrueBall>()
             for (b in r.result!!.bowls) {
                 val m = r.draft.mark(b.id)!!
-                val truth = scene.bowls.minBy { t -> scene.project(t.x, t.y, t.running).let { hypot(it[0] - m.u, it[1] - m.v) } }
-                val off = abs(b.gapMm - scene.trueGap(truth))
-                println("  bowl ${b.id}: measured ${b.gapMm}, off by $off")
-                errors += off
+                fun away(t: TrueBall) = scene.project(t.x, t.y, t.running).let { hypot(it[0] - m.u, it[1] - m.v) }
+                val ball = scene.bowls.minBy(::away)
+                // A circle on something that is not a bowl. The user sees it and removes it.
+                if (away(ball) > m.radius * 0.5) {
+                    extra++
+                    continue
+                }
+                found += ball
+                errors += abs(b.gapMm - scene.trueGap(ball))
             }
+            assertEquals("every bowl of scene $seed has a circle", scene.bowls.size, found.size)
         }
         errors.sort()
-        println("RESULT app path: ${errors.size} bowls, median ${errors[errors.size / 2]} mm, worst ${errors.last()} mm")
+        println("RESULT app path: ${errors.size} bowls, median ${errors[errors.size / 2]} mm, worst ${errors.last()} mm, $extra wrong extra circles")
+        assertTrue("extra circles", extra <= 1)
         assertTrue("median", errors[errors.size / 2] <= 4.0)
         assertTrue("worst", errors.last() <= 20.0)
     }

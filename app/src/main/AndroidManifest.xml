@@ -27,7 +27,8 @@
         android:label="@string/app_name"
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Bowls.Splash">
+        android:theme="@style/Theme.Bowls.Splash"
+        tools:targetApi="33">
 
         <activity
             android:name=".MainActivity"

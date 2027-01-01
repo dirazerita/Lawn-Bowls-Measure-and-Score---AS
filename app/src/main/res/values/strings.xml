@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- British English. It is the base for every region. The other folders hold only the words that differ there. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Bowls Measure</string>
     <string name="home_line">See which bowl is closest to the jack, and keep the card.</string>
     <string name="measure">Measure</string>
@@ -79,7 +79,7 @@
     <string name="range_note">The smaller figures are the range in which the true gap lies 95 times out of 100, according to our tests on computer-made photos.</string>
     <string name="assign_hint">Choose a team for every bowl to count the shots.</string>
     <string name="shots_unsure">The shot count is not certain. Measure the close bowls by hand.</string>
-    <string name="shots_unsure_range">%2$d to %3$d shots to %1$s, depending on the close bowls. Measure those by hand.</string>
+    <string name="shots_unsure_range" tools:ignore="PluralsCandidate">%2$d to %3$d shots to %1$s, depending on the close bowls. Measure those by hand.</string>
     <string name="measured_by_hand">Enter the end myself</string>
     <string name="save_picture">Save the picture</string>
     <string name="share_picture">Share the picture</string>
@@ -111,7 +111,7 @@
     <string name="discipline_free">Free</string>
     <string name="format_line">%1$s, %2$s</string>
     <string name="format_shots_up">first to %1$d</string>
-    <string name="format_sets">%1$d sets of %2$d ends</string>
+    <string name="format_sets" tools:ignore="PluralsCandidate">%1$d sets of %2$d ends</string>
     <string name="format_open">no limit</string>
     <string name="scorecard">Scorecard</string>
     <string name="outdoor_on">Turn outdoor mode on</string>
@@ -353,7 +353,7 @@
         <item>The board shows who has the mat. The winner of the last scoring end plays first. After a toss, tap “Give mat”.</item>
         <item>A dead end is replayed and does not count. An end without a score does count.</item>
     </string-array>
-    <string-array name="glossary_words">
+    <string-array name="glossary_words" tools:ignore="InconsistentArrays">
         <item>Jack</item>
         <item>Bowl</item>
         <item>Head</item>
@@ -365,7 +365,7 @@
         <item>Rink</item>
         <item>Skip</item>
     </string-array>
-    <string-array name="glossary_meanings">
+    <string-array name="glossary_meanings" tools:ignore="InconsistentArrays">
         <item>The small white or yellow ball that everyone plays towards.</item>
         <item>The large ball that is weighted to curve. Many players still say “wood”.</item>
         <item>The jack and all the bowls that have come to rest around it.</item>

@@ -267,7 +267,7 @@ private fun TwoKeys(first: @Composable (Modifier) -> Unit, second: @Composable (
 
 fun resultLine(res: android.content.res.Resources, card: Scorecard, o: Outcome): String = when (o) {
     is Outcome.Won -> res.getString(R.string.result_won, res.sideName(card.settings, o.side), card.finalScore(o.side), card.finalScore(o.side.other))
-    Outcome.Drawn -> res.getString(R.string.result_drawn, card.finalScore(Side.A), card.finalScore(Side.B))
+    Outcome.Drawn -> res.getString(R.string.result_drawn, card.finalScore(Side.A))
     Outcome.InPlay -> res.getString(R.string.in_play)
 }
 

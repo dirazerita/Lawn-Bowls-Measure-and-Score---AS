@@ -110,7 +110,7 @@ fun NumberPlate(number: Int, modifier: Modifier = Modifier, description: String?
                 lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
             ),
             // The line box may be taller than the plate. Only the digits matter, and they sit in its middle.
-            modifier = Modifier.wrapContentSize(unbounded = true).padding(top = if (c.isOutdoor) 0.dp else (maxHeight.value * 0.07f).dp),
+            modifier = Modifier.wrapContentSize(unbounded = true).padding(top = if (c.isOutdoor) 0.dp else (maxHeight.value * 0.03f).dp),
         )
     }
 }

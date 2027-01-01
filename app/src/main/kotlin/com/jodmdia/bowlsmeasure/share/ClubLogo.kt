@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
+import androidx.core.graphics.scale
 import java.io.File
 import java.io.IOException
 import kotlin.math.max
@@ -25,7 +26,7 @@ object ClubLogo {
         try {
             val raw = decode(context, from) ?: return@withContext false
             val k = SIDE.toFloat() / max(raw.width, raw.height)
-            val small = if (k < 1f) Bitmap.createScaledBitmap(raw, (raw.width * k).toInt().coerceAtLeast(1), (raw.height * k).toInt().coerceAtLeast(1), true) else raw
+            val small = if (k < 1f) raw.scale((raw.width * k).toInt().coerceAtLeast(1), (raw.height * k).toInt().coerceAtLeast(1)) else raw
             file(context).apply { parentFile?.mkdirs() }.outputStream().use { small.compress(Bitmap.CompressFormat.PNG, 100, it) }
         } catch (_: IOException) {
             false

@@ -32,10 +32,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.createBitmap
 import com.jodmdia.bowlsmeasure.core.ui.RankStyles
 import com.jodmdia.bowlsmeasure.core.ui.TeamColour
 import com.jodmdia.bowlsmeasure.core.ui.drawRank
@@ -279,7 +280,7 @@ fun Magnifier(image: ImageBitmap, camera: CameraIntrinsics, draft: HeadDraft, mo
 
 /** The marked picture as a new bitmap, for saving and sharing. */
 fun renderMarked(photo: LoadedPhoto, draft: HeadDraft, result: HeadResult?, sideColour: (Side) -> TeamColour, face: Typeface): android.graphics.Bitmap {
-    val out = android.graphics.Bitmap.createBitmap(photo.bitmap.width, photo.bitmap.height, android.graphics.Bitmap.Config.ARGB_8888)
+    val out = createBitmap(photo.bitmap.width, photo.bitmap.height)
     val size = Size(out.width.toFloat(), out.height.toFloat())
     androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(
         androidx.compose.ui.unit.Density(out.width / 400f), androidx.compose.ui.unit.LayoutDirection.Ltr,
