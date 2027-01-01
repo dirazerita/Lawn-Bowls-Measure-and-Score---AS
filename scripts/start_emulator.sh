@@ -2,6 +2,9 @@
 # Starts a headless emulator on a CI machine. Usage: start_emulator.sh <api level>
 set -ex
 API=$1
+# avdmanager and the emulator look in different places unless this is set.
+export ANDROID_AVD_HOME=$HOME/.android/avd
+mkdir -p "$ANDROID_AVD_HOME"
 SDK=$ANDROID_HOME/cmdline-tools/latest/bin
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
 sudo udevadm control --reload-rules

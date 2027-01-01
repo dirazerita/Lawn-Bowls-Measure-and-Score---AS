@@ -12,6 +12,5 @@ jobs:
       - uses: actions/checkout@v4
       - run: nohup scripts/start_emulator.sh 36 > /tmp/start.log 2>&1 &
       - run: |
-          set +e
-          for i in $(seq 18); do sleep 10; echo "--- $i"; tail -n 3 /tmp/start.log; tail -c 300 /tmp/sdk.log; tail -n 4 /tmp/emulator.log; "$ANDROID_HOME/platform-tools/adb" devices; done
-          ps aux | grep -i emul | head; ls ~/.android/avd; cat /tmp/start.log; tail -n 60 /tmp/emulator.log
+          time scripts/wait_emulator.sh
+          adb shell dumpsys sensorservice | grep -i -A2 accel | head; adb shell getprop ro.build.version.sdk
