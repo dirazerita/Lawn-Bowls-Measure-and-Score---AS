@@ -1,9 +1,9 @@
 package com.jodmdia.bowlsmeasure.preview
 
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import androidx.core.graphics.createBitmap
 import com.jodmdia.bowlsmeasure.core.data.AppSettings
 import com.jodmdia.bowlsmeasure.core.data.PhotoInfo
 import com.jodmdia.bowlsmeasure.core.data.Player
@@ -75,7 +75,7 @@ object SampleData {
 
     /** A plain drawing that stands in for a photo. */
     val photo: LoadedPhoto by lazy {
-        val b = Bitmap.createBitmap(camera.width, camera.height, Bitmap.Config.ARGB_8888)
+        val b = createBitmap(camera.width, camera.height)
         val c = Canvas(b)
         c.drawColor(Color.rgb(74, 122, 58))
         val p = Paint(Paint.ANTI_ALIAS_FLAG)

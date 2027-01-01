@@ -98,6 +98,7 @@ fun MeasureRouteScreen(onBack: () -> Unit, onRetake: () -> Unit, onOpenMatch: (L
     val ui by vm.ui.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.toMatch.collect(onOpenMatch) }
     val context = LocalContext.current
+    val res = LocalResources.current
     val scope = rememberCoroutineScope()
     val ready = ui as? MeasureUi.Ready
     suspend fun picture() = withContext(Dispatchers.Default) {
@@ -114,7 +115,7 @@ fun MeasureRouteScreen(onBack: () -> Unit, onRetake: () -> Unit, onOpenMatch: (L
             snap = vm::snapSelected, remove = vm::removeSelected, clear = vm::clearAll, confirm = vm::confirm, assign = vm::assign,
             send = vm::sendShots, openMatch = { ready?.matchId?.let(onOpenMatch) },
             save = { save.launch("head.jpg") },
-            share = { scope.launch { picture()?.let { Sharing.shareImage(context, it, "head.jpg", context.getString(R.string.share_head)) } } },
+            share = { scope.launch { picture()?.let { Sharing.shareImage(context, it, "head.jpg", res.getString(R.string.share_head)) } } },
         ),
     )
 }

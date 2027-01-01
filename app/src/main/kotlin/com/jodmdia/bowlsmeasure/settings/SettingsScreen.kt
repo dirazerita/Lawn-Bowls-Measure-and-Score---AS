@@ -29,6 +29,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -114,7 +115,7 @@ fun SettingsRouteScreen(onBack: () -> Unit, vm: SettingsViewModel = hiltViewMode
     val ad by ads.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val snack = remember { SnackbarHostState() }
-    var logoVersion by remember { mutableStateOf(0) }
+    var logoVersion by remember { mutableIntStateOf(0) }
     val logo by produceState<ImageBitmap?>(null, s?.hasClubLogo, logoVersion) { value = if (s?.hasClubLogo == true) ClubLogo.load(context)?.asImageBitmap() else null }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch { if (vm.setLogo(uri)) logoVersion++ else snack.showSnackbar(res.getString(R.string.logo_failed)) }
