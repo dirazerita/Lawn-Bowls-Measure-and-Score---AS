@@ -30,7 +30,7 @@ class DetectionTest {
             val d = HeadDetector(SceneRenderer.render(s), s.camera).detect(JackSpec.Grass)
             val found = s.bowls.count { b -> d.bowls.any { matches(it.mark, s, b) } }
             val extra = d.bowls.count { m -> s.bowls.none { matches(m.mark, s, it) } }
-            val jack = d.jack != null && matches(d.jack!!.mark, s, s.jack)
+            val jack = d.jack?.let { matches(it.mark, s, s.jack) } == true
             Tally(jack, s.bowls.size, found, extra, "${first + i}: jack $jack, $found of ${s.bowls.size}, extra $extra")
         }.toList()
         val bowls = t.sumOf { it.bowls }

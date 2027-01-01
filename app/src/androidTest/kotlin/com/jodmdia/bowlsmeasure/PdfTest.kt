@@ -23,7 +23,7 @@ class PdfTest {
     private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
 
     private fun pages(ends: Int): List<Int> {
-        val log = SampleData.log(SampleData.pairs.copy(scoring = Scoring.FixedEnds(60)), List(ends) { (if (it % 3 == 0) Side.B else Side.A) to 1 + it % 3 })
+        val log = SampleData.log(SampleData.pairs.copy(scoring = Scoring.FixedEnds(50)), List(ends) { (if (it % 3 == 0) Side.B else Side.A) to 1 + it % 3 })
         val file = File(context.cacheDir, "test.pdf")
         try {
             file.outputStream().use { ScorecardPainter(context, SampleData.match(1, log).card).writePdf(it) }

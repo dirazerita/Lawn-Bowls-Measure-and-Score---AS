@@ -6,23 +6,27 @@ import android.provider.MediaStore
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.regex.Pattern
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.FixMethodOrder
@@ -49,16 +53,22 @@ class AppFlowTest {
 
     private fun waitFor(m: SemanticsMatcher, ms: Long = 20_000) = compose.waitUntil("${m.description} did not appear", ms) { exists(m) }
 
+    /** The row may be below the edge of the screen. */
+    private fun press(node: SemanticsNodeInteraction) {
+        runCatching { node.performScrollTo() }
+        node.performClick()
+    }
+
     private fun tap(text: String) {
         val m = hasText(text, substring = true) and hasClickAction()
         waitFor(m)
-        compose.onAllNodes(m).onFirst().performClick()
+        press(compose.onAllNodes(m).onFirst())
     }
 
     private fun tapIcon(label: String) {
         val m = hasContentDescription(label) and hasClickAction()
         waitFor(m)
-        compose.onAllNodes(m).onFirst().performClick()
+        press(compose.onAllNodes(m).onFirst())
     }
 
     @Before
@@ -129,9 +139,14 @@ class AppFlowTest {
         assumeTrue("the camera is already allowed", shell("dumpsys package ${context.packageName}").substringAfter("runtime permissions").contains("CAMERA: granted=false") || !granted())
         tap("Measure")
         tap("Allow the camera")
-        val deny = device.wait(Until.findObject(By.res(java.util.regex.Pattern.compile(".*permission_deny_button"))), 15_000)
-        assertNotNull("Android's own question did not appear", deny)
-        deny.click()
+        // Android names this button in different ways from version to version.
+        val deny = device.wait(Until.findObject(By.res(Pattern.compile(".*permission_deny_button"))), 10_000)
+            ?: device.wait(Until.findObject(By.text(Pattern.compile("(?i)(don.t allow|deny)"))), 10_000)
+        if (deny == null) {
+            val seen = ByteArrayOutputStream().also(device::dumpWindowHierarchy).toString()
+            fail("Android's own question did not appear: " + Regex("(text|resource-id)=\"([^\"]+)\"").findAll(seen).map { it.groupValues[2] }.toList())
+        }
+        deny!!.click()
         waitFor(hasText("Not now, use the scorecard only"))
         tap("Not now")
         waitFor(hasText("New match", substring = true))
@@ -146,7 +161,7 @@ class AppFlowTest {
     /** Needs the emulator's gravity set to "flat": `adb emu sensor set acceleration 0:0:9.81`. */
     @Test
     fun d_photoIsPrivateAndGoesAway() {
-        inst.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.CAMERA)
+        shell("pm grant ${context.packageName} ${Manifest.permission.CAMERA}")
         val folder = File(context.cacheDir, "measure")
         val before = galleryCount()
         tap("Measure")
@@ -157,10 +172,11 @@ class AppFlowTest {
         waitFor(hasText("Mark the head"), 60_000)
         assertTrue("the photo is in the private cache", folder.listFiles().orEmpty().any { it.name.endsWith(".jpg") })
 
+        val photo = SemanticsMatcher("photo") { it.config.getOrNull(SemanticsProperties.TestTag) == "photo" }
+        waitFor(photo, 60_000)
         // The picture of the emulator has no head in it, so mark one by hand.
         compose.waitUntil(60_000) { !exists(hasText("Looking for the jack", substring = true)) }
         if (exists(hasText("Start again", substring = true))) tap("Start again")
-        val photo = SemanticsMatcher("photo") { it.config.getOrNull(SemanticsProperties.TestTag) == "photo" }
         fun tapPhoto(x: Float, y: Float) = compose.onNode(photo).performTouchInput { down(center.copy(x = width * x, y = height * y)); up() }
         tapPhoto(0.5f, 0.5f)
         waitFor(hasText("Jack"))

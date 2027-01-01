@@ -151,9 +151,10 @@ class MeasureFlowTest {
         // A new view model with the same saved state is what Android makes after it stopped the app.
         val again = viewModel(id, matchId, SavedStateHandle(saved.keys().associateWith { saved.get<Any>(it) }))
         val r = again.ready { it.result?.shots != null }
-        assertEquals(Side.B, r.result!!.shots!!.side)
-        assertEquals(1, r.result!!.shots!!.shots)
-        if (r.result!!.shots!!.certain) {
+        val shots = r.result!!.shots!!
+        assertEquals(Side.B, shots.side)
+        assertEquals(1, shots.shots)
+        if (shots.certain) {
             again.sendShots()
             assertEquals(matchId, withTimeout(10_000) { again.toMatch.first() })
             assertEquals(1, matches.watch(matchId).first()!!.card.shotsB)
