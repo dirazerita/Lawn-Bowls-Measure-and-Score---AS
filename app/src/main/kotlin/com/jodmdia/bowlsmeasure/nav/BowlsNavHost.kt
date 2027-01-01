@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -39,7 +40,8 @@ fun RunningTask() {
 
 @Composable
 fun BowlsNavHost(startWithWelcome: Boolean, afterMatchSaved: () -> Unit, nav: NavHostController = rememberNavController()) {
-    val back: () -> Unit = { nav.popBackStack() }
+    // A quick second tap on Back must not take Home away as well and leave an empty page.
+    val back: () -> Unit = { if (nav.currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED && nav.previousBackStackEntry != null) nav.popBackStack() }
     // A start that is fixed for the life of this host. Finishing the welcome page navigates on its own.
     val start: Any = androidx.compose.runtime.saveable.rememberSaveable { startWithWelcome }.let { if (it) WelcomeRoute else HomeRoute }
 
