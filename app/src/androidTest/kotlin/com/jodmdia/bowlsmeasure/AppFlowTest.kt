@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasClickAction
@@ -17,6 +18,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import java.io.ByteArrayOutputStream
@@ -56,7 +59,19 @@ class AppFlowTest {
         false
     }
 
-    private fun waitFor(m: SemanticsMatcher, ms: Long = 20_000) = compose.waitUntil("${m.description} did not appear", ms) { exists(m) }
+    /** Every text in the front window, for the message of a failed test. */
+    private fun onScreen() = ByteArrayOutputStream().also(device::dumpWindowHierarchy).toString()
+        .let { Regex("(?:text|content-desc|package)=\"([^\"]+)\"").findAll(it) }.map { it.groupValues[1] }.distinct().toList()
+
+    private fun waitFor(m: SemanticsMatcher, ms: Long = 20_000) = try {
+        compose.waitUntil(ms) { exists(m) }
+    } catch (_: ComposeTimeoutException) {
+        fail("${m.description} did not appear. On the screen: ${onScreen()}")
+    }
+
+    private fun appears(what: String, s: BySelector, ms: Long) {
+        if (!device.wait(Until.hasObject(s), ms)) fail("$what did not appear. On the screen: ${onScreen()}")
+    }
 
     /** The row may be below the edge of the screen. */
     private fun press(node: SemanticsNodeInteraction) {
@@ -156,10 +171,7 @@ class AppFlowTest {
         // Android names this button in different ways from version to version.
         val deny = device.wait(Until.findObject(By.res(Pattern.compile(".*permission_deny_button"))), 10_000)
             ?: device.wait(Until.findObject(By.text(Pattern.compile("(?i)(don.t allow|deny)"))), 10_000)
-        if (deny == null) {
-            val seen = ByteArrayOutputStream().also(device::dumpWindowHierarchy).toString()
-            fail("Android's own question did not appear: " + Regex("(text|resource-id)=\"([^\"]+)\"").findAll(seen).map { it.groupValues[2] }.toList())
-        }
+        if (deny == null) fail("Android's own question did not appear. On the screen: ${onScreen()}")
         deny!!.click()
         waitFor(hasText("Not now, use the scorecard only"))
         tap("Not now")
@@ -180,11 +192,12 @@ class AppFlowTest {
         val before = galleryCount()
         tap("Measure")
         // The bubble never rests, so these steps look from outside and do not wait for the page to be idle.
-        assertTrue("the shutter is there", device.wait(Until.hasObject(By.desc("Take the photo")), 30_000))
-        assertTrue("the phone counts as level", device.wait(Until.hasObject(By.textStartsWith("Level. Take the photo.")), 30_000))
+        Configurator.getInstance().waitForIdleTimeout = 0
+        appears("the shutter", By.desc("Take the photo"), 30_000)
+        appears("the level sign", By.textStartsWith("Level. Take the photo."), 30_000)
         Thread.sleep(3_000)
         device.findObject(By.desc("Take the photo")).click()
-        assertTrue("the marking page opens", device.wait(Until.hasObject(By.text("Mark the head")), 60_000))
+        appears("the marking page", By.text("Mark the head"), 60_000)
         assertTrue("the photo is in the private cache", folder.listFiles().orEmpty().any { it.name.endsWith(".jpg") })
 
         val photo = SemanticsMatcher("photo") { it.config.getOrNull(SemanticsProperties.TestTag) == "photo" }
