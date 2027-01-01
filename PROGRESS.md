@@ -33,8 +33,8 @@ Contents: [Checklist](#checklist) · [Needs owner check](#needs-owner-check) · 
 - [x] `AdPolicy` with tests, AdMob, UMP, analytics, review prompt
 
 ### Phase 5, hardening
-- [ ] Unit, Compose UI and screenshot tests, lint, R8 release build, baseline profile
-- [ ] Accessibility, airplane mode, denied permission, rotation, process death
+- [x] Unit, Compose UI and screenshot tests, lint, R8 release build, baseline profile
+- [x] Accessibility checks, no network, denied permission, rotation, process death
 
 ### Phase 6, release pack
 - [x] `/release` files, `OPEN_IN_ANDROID_STUDIO.md`, `ROADMAP.md`
@@ -143,7 +143,7 @@ Targets: median under 3 mm, 95th percentile under 8 mm, winner right in 98% of t
 | Baseline profile | GitHub, API 36 | made in 7:46 min and stored in `app/src/release/generated`, 43,941 rules |
 | Cold start of the R8 build, for information | GitHub, emulator without a graphics card | 500 to 604 ms in six starts. A mid-range phone is not measured. |
 
-Found and fixed by these tests: Australian words on British phones, digits cut off on small plates, a wrong format string in the line for a drawn match, button names broken in the middle at 200% text, and ad slots that would have expired during a long match.
+Found and fixed by these tests: Australian words on British phones, digits cut off on small plates, a wrong format string in the line for a drawn match, button names broken in the middle at 200% text, full-screen ads that would have expired during a long match, and two taps for each ball where one is enough.
 
 ### Not run
 
