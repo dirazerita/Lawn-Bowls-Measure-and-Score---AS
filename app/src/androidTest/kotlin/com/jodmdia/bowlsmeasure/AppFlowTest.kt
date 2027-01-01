@@ -2,7 +2,6 @@ package com.jodmdia.bowlsmeasure
 
 import android.Manifest
 import android.content.Context
-import android.provider.MediaStore
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -49,7 +48,12 @@ class AppFlowTest {
 
     private fun shell(command: String): String = device.executeShellCommand(command)
 
-    private fun exists(m: SemanticsMatcher) = compose.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
+/** False too while the activity is still starting and has no content. */
+    private fun exists(m: SemanticsMatcher) = try {
+        compose.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
+    } catch (_: IllegalStateException) {
+        false
+    }
 
     private fun waitFor(m: SemanticsMatcher, ms: Long = 20_000) = compose.waitUntil("${m.description} did not appear", ms) { exists(m) }
 
@@ -156,7 +160,7 @@ class AppFlowTest {
 
     private fun granted() = context.checkSelfPermission(Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
-    private fun galleryCount() = context.contentResolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.Images.Media._ID), null, null, null)?.use { it.count } ?: 0
+    private fun galleryCount() = shell("content query --uri content://media/external/images/media --projection _id").lines().count { it.startsWith("Row:") }
 
     /** Needs the emulator's gravity set to "flat": `adb emu sensor set acceleration 0:0:9.81`. */
     @Test

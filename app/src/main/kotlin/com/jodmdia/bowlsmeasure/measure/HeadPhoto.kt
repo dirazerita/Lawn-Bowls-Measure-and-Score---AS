@@ -149,11 +149,11 @@ fun HeadPhoto(
                     if (dragging && fingers == 1) dragEnd()
                 } else if (target != null) {
                     select(if (target == current.selected) null else target)
-                } else if (current.selected != null) {
-                    select(null)
                 } else {
                     val (u, v) = latest.toImage(down.position)
-                    if (u >= 0 && v >= 0 && u < image.width && v < image.height) tap(u, v)
+                    val inside = u >= 0 && v >= 0 && u < image.width && v < image.height
+                    // While marking, one tap for each ball is enough, also when the last circle is still chosen.
+                    if (inside && (current.selected == null || !current.confirmed)) tap(u, v) else select(null)
                 }
             }
         },
