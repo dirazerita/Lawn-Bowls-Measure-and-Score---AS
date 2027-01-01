@@ -7,6 +7,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
@@ -26,15 +27,18 @@ class ProcessDeathTest {
 
     private fun find(s: BySelector) = device.wait(Until.findObject(s), 20_000)
 
+    private fun onScreen() = ByteArrayOutputStream().also(device::dumpWindowHierarchy).toString()
+        .let { Regex("(?:text|content-desc)=\"([^\"]+)\"").findAll(it) }.map { it.groupValues[1] }.toList()
+
     private fun tap(s: BySelector) {
         val o = find(s)
-        assertNotNull("$s did not appear", o)
+        assertNotNull("$s did not appear. On the screen: ${onScreen()}", o)
         o.click()
         device.waitForIdle()
     }
 
     /** Something to tap. The same name can also stand on the board, where it is plain text. */
-    private fun key(text: String) = By.clickable(true).textStartsWith(text)
+    private fun key(text: String) = By.clickable(true).hasDescendant(By.textStartsWith(text))
 
     private fun launch() = inst.context.startActivity(
         Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setClassName(app, "$app.MainActivity")

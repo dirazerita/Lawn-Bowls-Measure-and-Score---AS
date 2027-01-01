@@ -19,10 +19,10 @@ class BaselineProfileGenerator {
     fun generate() = rule.collect("com.jodmdia.bowlsmeasure") {
         pressHome()
         startActivityAndWait()
-        fun key(text: String) = By.clickable(true).textStartsWith(text)
+        fun key(text: String) = By.clickable(true).hasDescendant(By.textStartsWith(text))
         fun tap(text: String) = device.wait(Until.findObject(key(text)), 5_000)?.click()
         // The first page shows only once.
-        if (device.wait(Until.hasObject(By.clickable(true).text("Start")), 5_000)) tap("Start")
+        if (device.wait(Until.hasObject(key("Start")), 5_000)) tap("Start")
         tap("New match")
         tap("Start match")
         repeat(2) {
