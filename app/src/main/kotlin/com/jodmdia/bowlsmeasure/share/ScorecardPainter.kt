@@ -134,9 +134,13 @@ class ScorecardPainter(private val context: Context, private val card: Scorecard
             c.drawText(score, plate.centerX(), plate.top + 64f, paint(if (score.length > 2) 44f else 66f, ink, board, Paint.Align.CENTER))
             val w = half - 104f
             drawMarker(c, x + 8f, top + 13f, side)
-            c.put(res.sideName(s, side), x + 22f, top + 20f, paint(20f, onHead, board), w - 22f)
+            // Without a team name the players are the name, so nobody stands there twice.
+            val team = s.team(side)
+            val players = team.players.filter { it.isNotBlank() }
+            val title = team.name.ifBlank { players.firstOrNull() ?: res.sideName(s, side) }
+            c.put(title, x + 22f, top + 20f, paint(20f, onHead, board), w - 22f)
             val p = paint(11f, onHead)
-            s.team(side).players.filter { it.isNotBlank() }.take(4).forEachIndexed { i, n -> c.put(n, x, top + 36f + i * 15f, p, w) }
+            players.drop(if (team.name.isBlank()) 1 else 0).take(4).forEachIndexed { i, n -> c.put(n, x, top + 36f + i * 15f, p, w) }
         }
         y = bandH + 28f
         c.put(resultLine(res, card, card.outcome), MARGIN, y, paint(18f, ink, board), inner)

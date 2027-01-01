@@ -28,6 +28,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Assume.assumeTrue
 import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.FixMethodOrder
 import org.junit.Rule
 import org.junit.Test
@@ -75,6 +76,17 @@ class AppFlowTest {
         press(compose.onAllNodes(m).onFirst())
     }
 
+    companion object {
+        /** Before the app starts, so that no ad is loaded that could cover the page in the first test. */
+        @BeforeClass
+        @JvmStatic
+        fun noNetwork() {
+            val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+            d.executeShellCommand("svc wifi disable")
+            d.executeShellCommand("svc data disable")
+        }
+    }
+
     @Before
     fun home() {
         device.setOrientationNatural()
@@ -106,8 +118,6 @@ class AppFlowTest {
     /** The whole card from the first tap to the list of past matches, without any network. */
     @Test
     fun a_matchWithoutNetwork() {
-        shell("svc wifi disable")
-        shell("svc data disable")
         startMatch()
         repeat(6) { end("Team 1", 3) }
         end("Team 2", 1)
@@ -169,11 +179,12 @@ class AppFlowTest {
         val folder = File(context.cacheDir, "measure")
         val before = galleryCount()
         tap("Measure")
-        waitFor(hasContentDescription("Take the photo") and hasClickAction())
-        waitFor(hasText("Level. Take the photo.", substring = true))
+        // The bubble never rests, so these steps look from outside and do not wait for the page to be idle.
+        assertTrue("the shutter is there", device.wait(Until.hasObject(By.desc("Take the photo")), 30_000))
+        assertTrue("the phone counts as level", device.wait(Until.hasObject(By.textStartsWith("Level. Take the photo.")), 30_000))
         Thread.sleep(3_000)
-        tapIcon("Take the photo")
-        waitFor(hasText("Mark the head"), 60_000)
+        device.findObject(By.desc("Take the photo")).click()
+        assertTrue("the marking page opens", device.wait(Until.hasObject(By.text("Mark the head")), 60_000))
         assertTrue("the photo is in the private cache", folder.listFiles().orEmpty().any { it.name.endsWith(".jpg") })
 
         val photo = SemanticsMatcher("photo") { it.config.getOrNull(SemanticsProperties.TestTag) == "photo" }

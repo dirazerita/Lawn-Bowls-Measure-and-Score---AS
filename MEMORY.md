@@ -39,7 +39,7 @@ gradlew :app:generateReleaseBaselineProfile
 gradlew :app:bundleRelease                needs the values in OPEN_IN_ANDROID_STUDIO.md
 ```
 
-CI (`.github/workflows`): `build` runs on every push. `shots` runs when the commit message has `[shots]` and commits new pictures. `device` runs when it has `[device]` and commits the baseline profile. `versions` and `api` print Maven versions, library APIs and licences.
+CI (`.github/workflows`): `build` runs on every push. `shots` runs when the commit message has `[shots]` and commits new pictures. `device` runs the emulator tests on `[device]`, and the process-death test and baseline profile on `[profile]`, and commits the profile. `versions` and `api` print Maven versions, library APIs and licences.
 
 ## Conventions
 

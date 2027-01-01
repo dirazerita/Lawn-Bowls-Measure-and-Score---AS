@@ -1,5 +1,5 @@
 # Tests on an emulator, the baseline profile, and the shrunk release build.
-# The emulator jobs run when a commit message has [device] or by hand.
+# app-tests runs when a commit message has [device], profile (about 20 minutes) when it has [profile].
 name: device
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: device-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[device]') }}
+  group: device-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[device]') }}-${{ contains(github.event.head_commit.message, '[profile]') }}
   cancel-in-progress: true
 jobs:
   app-tests:
@@ -30,11 +30,11 @@ jobs:
       - name: Reports
         if: failure()
         run: |
-          adb logcat -d | grep -E "AndroidRuntime|FATAL|TestRunner|bowlsmeasure" | tail -150
+          adb logcat -d | grep -E "AndroidRuntime|FATAL|TestRunner|bowlsmeasure|AdActivity|AdMobManager" | tail -150
           python3 scripts/print_test_failures.py app/build/outputs/androidTest-results
 
   profile:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[device]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[profile]')
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -59,7 +59,7 @@ jobs:
       - name: Reports
         if: failure()
         run: |
-          adb logcat -d | grep -E "AndroidRuntime|FATAL|TestRunner|bowlsmeasure" | tail -150
+          adb logcat -d | grep -E "AndroidRuntime|FATAL|TestRunner|bowlsmeasure|AdActivity|AdMobManager" | tail -150
           python3 scripts/print_test_failures.py baselineprofile/build/outputs/androidTest-results
       - name: Commit the profile
         run: |

@@ -102,11 +102,76 @@ Good result: at least 19 of 20 tape values lie inside the app's range, and the c
 
 ## Test results
 
-@@RESULTS@@
+All on 1 January 2027. "GitHub" means GitHub Actions on Linux, "container" means the machine this was written on, which cannot reach Google's library server and so ran only the engine tests.
+
+### Accuracy, on computer-made photos
+
+The renderer draws a head with known positions, oval bowls with rings, grass, sun and shade, noise and blur, seen from 1.2 to 1.6 m with up to 5 degrees of tilt. The engine gets the picture, a camera description that is wrong by about 1%, and a tilt reading with some error. Same numbers in the container and on GitHub.
+
+| Set | Scenes, bowls | Median error | 95% of errors under | Worst | Truth inside the stated range | Winner right when the app names one | Winner right in all scenes | Shots right when sure |
+|---|---|---|---|---|---|---|---|---|
+| Main set, bowl size known | 300, 1494 | **1.5 mm** | **6.5 mm** | 14.3 mm | 98.5% | **100% of 299** | 99.7% | 100% of 297 |
+| Two nearest bowls 0 to 20 mm apart | 120, 622 | 1.6 mm | 4.8 mm | 9.2 mm | 98.1% | 100% of 114 | 100% | 100% of 114 |
+| Bowl size from the photo | 120, 613 | 1.4 mm | 5.9 mm | 18.5 mm | 98.9% | 100% of 119 | 99.2% | 100% of 117 |
+| Height correction on | 60, 280 | 1.7 mm | 6.0 mm | 10.5 mm | 98.6% | 100% of 60 | 100% | 100% of 60 |
+| Height correction off | 60, 280 | 7.9 mm | 18.4 mm | 23.6 mm | 29.3% | 100% of 60 | 100% | 100% of 60 |
+
+Targets: median under 3 mm, 95th percentile under 8 mm, winner right in 98% of the clear cases. All met.
+
+- Parallax alone, a 120 mm bowl at 489 mm beside a 63.5 mm jack: 0.0 mm error with the height correction, 11.7 mm without.
+- Auto-detect on grass: jack right in 60 of 60 scenes, 307 of 307 bowls found, 3 circles on something that was not a bowl.
+- Taps up to half a ball off target: jack right in 60 of 60, bowls right in 275 of 276.
+- The whole path in the app, from a turned JPEG file to the result: 9 bowls in 4 scenes, median 2.2 mm, worst 6.9 mm, 1 wrong extra circle that the user has to remove.
+
+**These numbers say nothing yet about a real green.** That is what the field test is for.
+
+### Automatic tests
+
+| Check | Where | Result |
+|---|---|---|
+| Fresh clone, `local.properties` with only `sdk.dir`: `gradlew help`, `gradlew clean assembleDebug --warning-mode=all` | GitHub | passed, no deprecation warning from our build files |
+| Engine: 54 tests | container, GitHub | passed |
+| Data: 8 tests. Ads rules: 15. Contrast: 1, every text colour on every surface in three themes | GitHub | passed |
+| App on the JVM: 94 tests (42 screen pictures, 42 checks of touch size and labels, measuring path, rating rule, regional words) | GitHub | passed |
+| `gradlew lint` for all modules | GitHub | "No issues found". Switched off on purpose: version hints, and "missing translation", because regional folders hold only differences. |
+| `assembleRelease bundleRelease` with made-up ad IDs and a temporary key | GitHub | passed, R8 on. APK 5.4 MB, bundle 12.6 MB |
+| Release build without these values | GitHub | stops and lists all nine missing names, as it should |
+| Sample ad ID in the release APK or bundle | GitHub | none found, the made-up IDs are in place |
+| 16 KB memory pages: every 64-bit library and the APK's alignment | GitHub | passed |
+| Flows on emulators, Android 8.0 (API 26) and Android 16 (API 36): a full match with Wi-Fi and mobile data off, rotation and restart of the page with an open match, delete and undo of an end, camera refused, a photo taken, marked by hand and deleted, every page opens, PDF with one page and with several | GitHub | @@R1@@ |
+| Process death: Android stops the app in the background, the same card comes back. Runs on the R8 build. | GitHub, API 36 | passed |
+| Baseline profile | GitHub, API 36 | made in 7:46 min and stored in `app/src/release/generated`, 43,941 rules |
+| Cold start of the R8 build, for information | GitHub, emulator without a graphics card | 500 to 604 ms in six starts. A mid-range phone is not measured. |
+
+Found and fixed by these tests: Australian words on British phones, digits cut off on small plates, a wrong format string in the line for a drawn match, button names broken in the middle at 200% text, and ad slots that would have expired during a long match.
+
+### Not run
+
+- Android Studio itself, and Windows.
+- A real phone: camera, tilt sensor, sunlight, battery, cold start on a mid-range phone.
+- TalkBack by ear. Labels, sizes and contrast are checked by tests only.
+- Live ads, a real consent form in the UK, Firebase with a real project, the Play rating sheet.
+- Foldables and real tablets. Tablet layouts are checked as pictures.
 
 ## Acceptance
 
-@@ACCEPT@@
+| Line in section 10 | State | Evidence |
+|---|---|---|
+| 300 scenes, median under 3 mm, 95th percentile under 8 mm | done | 1.5 mm and 6.5 mm, `AccuracyTest` |
+| Winner right in 98% of the clear cases | done | 100% of 299 |
+| Parallax test shows the gain | done | 11.7 mm to 0.0 mm, `HeadGeometryTest`. Rendered: 7.9 to 1.7 mm median |
+| No photo in shared storage, cached photo deleted | done | `AppFlowTest` d: the photo is in the private cache, the gallery count does not change, the folder is empty after Back |
+| Every field can be edited and deleted, undo restores. Singles, pairs, triples, fours, sets | done | `MatchEngineTest` (24 tests), `RepositoryTest`, `AppFlowTest` |
+| Field-test sheet | done | above |
+| Fresh clone builds with only `sdk.dir` | done | job `fresh-clone` on every push |
+| AGP in range, no alpha, beta or RC, version table | done | below |
+| Wrapper files committed, `OPEN_IN_ANDROID_STUDIO.md` | done | |
+| Owner confirms Open, sync, Run | **open** | first line of "Needs owner check" |
+| `test lint assembleDebug`, and release tasks with test values | done | jobs `android-tests`, `engine-tests`, `lint`, `fresh-clone`, `release` |
+| Works in airplane mode | done | `AppFlowTest` a: a full match with Wi-Fi and mobile data off. Measuring uses no network call. |
+| `AdPolicy` tests cover every hard limit | done | `AdPolicyTest` (15 tests) |
+| No sample ad ID in the release | done | `scripts/check_release.sh` |
+| All launch languages complete | done | `RulesTest`. British text is the base, regions change only what differs |
 
 ## Versions
 
