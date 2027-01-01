@@ -175,7 +175,7 @@ class ScorecardPainter(private val context: Context, private val card: Scorecard
                 c.drawText(res.getString(if (card.sets[l.setIndex].isTieBreak) R.string.tie_break else R.string.set_number, l.setIndex + 1), MARGIN, y + 16f, paint(14f, ink, board))
                 y += SET_ROW
             }
-            val base = y + ROW - 7f
+            val base = y + ROW - 5f
             c.drawText(if (l.isExtraEnd) res.getString(R.string.extra_short) else l.number.toString(), columns[2], base, soft)
             if (l.entry.kind == EndKind.DEAD) {
                 c.drawText(res.getString(R.string.end_dead_short), (columns[0] + columns[1]) / 2, base, paint(12f, quiet, text, Paint.Align.CENTER))
