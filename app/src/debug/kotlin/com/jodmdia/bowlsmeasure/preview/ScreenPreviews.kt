@@ -65,7 +65,7 @@ fun HomeDarkPreview() = Show(dark = true) { HomeScreen(SampleData.running, {}, {
 
 @Preview(widthDp = 390, heightDp = 844)
 @Composable
-fun CameraPreview() = Show { CameraScreen(CameraUi(gravity = Vec3(0.02, -0.03, 0.999)), {}, {}, {}, { Box(it.background(Color(0xFF3E6B35))) }) }
+fun CameraPreview() = Show { CameraScreen(CameraUi(gravity = Vec3(0.02, -0.03, 0.999), ready = true), {}, {}, {}, { Box(it.background(Color(0xFF3E6B35))) }) }
 
 @Preview(widthDp = 390, heightDp = 844)
 @Composable

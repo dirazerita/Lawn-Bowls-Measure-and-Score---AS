@@ -226,7 +226,7 @@ class AppFlowTest {
         appears("the level sign", By.textStartsWith("Level. Take the photo."), 30_000)
         val warm = SystemClock.uptimeMillis() + 3_000
         compose.waitUntil(10_000) { SystemClock.uptimeMillis() > warm }
-        device.findObject(By.desc("Take the photo")).click()
+        device.findObject(By.desc("Take the photo").enabled(true)).click()
         appears("the marking page", By.text("Mark the head"), 60_000)
         assertTrue("the photo is in the private cache", folder.listFiles().orEmpty().any { it.name.endsWith(".jpg") })
 

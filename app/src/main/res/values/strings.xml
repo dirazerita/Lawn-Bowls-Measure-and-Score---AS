@@ -32,6 +32,7 @@
     <string name="camera_open_settings">Open phone settings</string>
     <string name="camera_without">Not now, use the scorecard only</string>
     <string name="camera_hint">Hold the phone flat above the jack, at chest height</string>
+    <string name="camera_starting">Starting the camera</string>
     <string name="camera_level">Level. Take the photo.</string>
     <string name="camera_tilt">Tilt the phone until the bubble is in the ring</string>
     <string name="camera_shoot">Take the photo</string>

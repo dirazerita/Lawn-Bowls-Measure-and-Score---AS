@@ -52,6 +52,8 @@ data class CameraUi(
     /** Direction of gravity in the picture. Null until the first reading. */
     val gravity: Vec3? = null,
     val busy: Boolean = false,
+    /** False until the camera is bound. A press before that would do nothing, so the shutter waits for it. */
+    val ready: Boolean = false,
     val problem: CameraProblem? = null,
 ) {
     val tilt: Double? get() = gravity?.let(Tilt::degrees)
@@ -97,11 +99,13 @@ class CameraViewModel @Inject constructor(
             provider.unbindAll()
             try {
                 camera = provider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, capture)
+                _ui.update { it.copy(ready = true) }
                 awaitCancellation()
             } finally {
                 provider.unbindAll()
                 camera = null
                 _surface.value = null
+                _ui.update { it.copy(ready = false) }
             }
         } catch (e: CancellationException) {
             throw e

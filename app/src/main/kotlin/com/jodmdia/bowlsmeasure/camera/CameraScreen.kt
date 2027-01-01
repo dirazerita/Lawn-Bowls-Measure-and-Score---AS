@@ -170,22 +170,23 @@ fun CameraScreen(ui: CameraUi, onShoot: () -> Unit, onBack: () -> Unit, onGuide:
             Spacer(Modifier.weight(1f))
             LevelBubble(ui.gravity, ui.level, Modifier.size(150.dp))
             Spacer(Modifier.weight(1f))
+            val go = ui.ready && ui.level && ui.problem == null
             val status = when (ui.problem) {
                 CameraProblem.NO_CAMERA -> stringResource(R.string.camera_none)
                 CameraProblem.NO_LEVEL_SENSOR -> stringResource(R.string.camera_no_level)
                 CameraProblem.MOVED -> stringResource(R.string.camera_moved)
                 CameraProblem.FAILED -> stringResource(R.string.camera_failed)
-                null -> stringResource(if (ui.level) R.string.camera_level else R.string.camera_tilt)
+                null -> stringResource(if (!ui.ready) R.string.camera_starting else if (ui.level) R.string.camera_level else R.string.camera_tilt)
             }
             Text(
                 status,
-                Modifier.padding(horizontal = 20.dp).background(if (ui.level && ui.problem == null) BowlsTheme.board.signal else Color.Black.copy(alpha = 0.78f), MaterialTheme.shapes.small)
+                Modifier.padding(horizontal = 20.dp).background(if (go) BowlsTheme.board.signal else Color.Black.copy(alpha = 0.78f), MaterialTheme.shapes.small)
                     .padding(horizontal = 16.dp, vertical = 10.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                color = if (ui.level && ui.problem == null) BowlsTheme.board.onSignal else Color.White,
+                color = if (go) BowlsTheme.board.onSignal else Color.White,
                 style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(16.dp))
-            Shutter(enabled = ui.level && !ui.busy && ui.problem != CameraProblem.NO_CAMERA, busy = ui.busy, onShoot)
+            Shutter(enabled = ui.ready && ui.level && !ui.busy && ui.problem != CameraProblem.NO_CAMERA, busy = ui.busy, onShoot)
             Spacer(Modifier.height(20.dp))
         }
     }
