@@ -1,0 +1,16 @@
+name: versions
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/google_maven_versions.py', '.github/workflows/versions.yml']
+permissions:
+  contents: read
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/google_maven_versions.py | tee versions.txt
+      - run: ls $ANDROID_HOME/platforms $ANDROID_HOME/build-tools; java -version; ls -la /dev/kvm
+      - uses: actions/upload-artifact@v4
+        with: { name: versions, path: versions.txt }
