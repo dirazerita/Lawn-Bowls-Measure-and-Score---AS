@@ -102,12 +102,16 @@ class AdPolicy(private val now: () -> Long) {
         else -> null
     }
 
+    /** Google drops a full-screen ad an hour after it was loaded. A match lasts longer than that. */
+    fun isStale(loadedAt: Long): Boolean = now() - loadedAt >= MAX_LOADED_AGE_MS
+
     companion object {
         private const val MINUTE = 60_000L
         const val INTERSTITIAL_GAP_MS = 6 * MINUTE
         const val MIN_ACTIONS = 2
         const val MIN_AWAY_MS = 30 * MINUTE
         const val MAX_APP_OPEN_AGE_MS = 240 * MINUTE
+        const val MAX_LOADED_AGE_MS = 55 * MINUTE
         const val LAUNCHES_WITHOUT_APP_OPEN = 3
 
         /** A native ad takes the place after every this many rows of the history. */

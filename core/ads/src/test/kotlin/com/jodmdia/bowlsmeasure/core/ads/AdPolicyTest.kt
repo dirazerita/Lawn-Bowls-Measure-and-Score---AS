@@ -1,6 +1,7 @@
 package com.jodmdia.bowlsmeasure.core.ads
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -114,6 +115,12 @@ class AdPolicyTest {
     fun `app open ads expire after four hours`() {
         assertNull(policy().appOpenBlock(300 * minute, 240 * minute))
         assertEquals(AdBlock.AD_TOO_OLD, policy().appOpenBlock(300 * minute, 240 * minute + 1))
+    }
+
+    @Test
+    fun `a loaded ad is replaced before Google drops it after an hour`() {
+        assertFalse(AdPolicy { 54 * minute }.isStale(0))
+        assertTrue(AdPolicy { 55 * minute }.isStale(0))
     }
 
     @Test

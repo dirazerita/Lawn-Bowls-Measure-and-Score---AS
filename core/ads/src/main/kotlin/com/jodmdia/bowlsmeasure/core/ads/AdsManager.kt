@@ -52,6 +52,9 @@ interface AdsManager {
 
     fun showPrivacyOptions(activity: Activity, onClosed: (error: Boolean) -> Unit)
 
+    /** Loads full-screen ads again that are missing or too old. Cheap to call after any user action. */
+    fun keepFresh() = Unit
+
     /** Shows an interstitial if the policy allows it and one is loaded. Never waits. @return true when one was shown */
     fun showInterstitial(activity: Activity, moment: AdMoment, placement: AdPlacement): Boolean
 

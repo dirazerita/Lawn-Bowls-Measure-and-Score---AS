@@ -48,6 +48,8 @@ class AdMobManager(
 
     private var interstitial: InterstitialAd? = null
     private var rewarded: RewardedAd? = null
+    private var interstitialAt = 0L
+    private var rewardedAt = 0L
     private var loadingInterstitial = false
     private var loadingRewarded = false
 
@@ -99,13 +101,20 @@ class AdMobManager(
         }
     }
 
+    override fun keepFresh() {
+        if (interstitial != null && policy.isStale(interstitialAt)) interstitial = null
+        if (rewarded != null && policy.isStale(rewardedAt)) rewarded = null
+        loadInterstitial()
+        loadRewarded()
+    }
+
     private fun loadInterstitial() {
         if (interstitial != null || loadingInterstitial || !_state.value.ready) return
         loadingInterstitial = true
         InterstitialAd.load(
             AdRequest.Builder(ids.interstitial).build(),
             object : AdLoadCallback<InterstitialAd> {
-                override fun onAdLoaded(ad: InterstitialAd) = onMain { interstitial = ad; loadingInterstitial = false }
+                override fun onAdLoaded(ad: InterstitialAd) = onMain { interstitial = ad; interstitialAt = SystemClock.elapsedRealtime(); loadingInterstitial = false }
                 override fun onAdFailedToLoad(adError: LoadAdError) = onMain {
                     Log.i(TAG, "Interstitial: ${adError.message}")
                     loadingInterstitial = false
@@ -119,9 +128,9 @@ class AdMobManager(
             events.onBlocked(AdFormat.INTERSTITIAL, placement, it)
             return false
         }
+        keepFresh()
         val ad = interstitial
         if (ad == null || activity.isFinishing) {
-            loadInterstitial()
             return false
         }
         interstitial = null
@@ -144,7 +153,7 @@ class AdMobManager(
         RewardedAd.load(
             AdRequest.Builder(ids.rewarded).build(),
             object : AdLoadCallback<RewardedAd> {
-                override fun onAdLoaded(ad: RewardedAd) = onMain { rewarded = ad; loadingRewarded = false }
+                override fun onAdLoaded(ad: RewardedAd) = onMain { rewarded = ad; rewardedAt = SystemClock.elapsedRealtime(); loadingRewarded = false }
                 override fun onAdFailedToLoad(adError: LoadAdError) = onMain {
                     Log.i(TAG, "Rewarded: ${adError.message}")
                     loadingRewarded = false
@@ -158,9 +167,9 @@ class AdMobManager(
             events.onBlocked(AdFormat.REWARDED, placement, it)
             return RewardResult.UNAVAILABLE
         }
+        keepFresh()
         val ad = rewarded
         if (ad == null || activity.isFinishing) {
-            loadRewarded()
             return RewardResult.UNAVAILABLE
         }
         rewarded = null

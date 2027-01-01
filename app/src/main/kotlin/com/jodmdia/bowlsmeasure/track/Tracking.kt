@@ -85,10 +85,14 @@ class CoreActions @Inject constructor(
     fun matchCompleted() = core("match")
 
     /** Smaller steps that count for the ad rules only: a match started, an end recorded. */
-    fun meaningful() = ads.policy.onMeaningfulAction()
+    fun meaningful() {
+        ads.policy.onMeaningfulAction()
+        ads.keepFresh()
+    }
 
     private fun core(kind: String) {
         ads.policy.onCoreAction()
+        ads.keepFresh()
         reviews.onSuccess()
         inSession++
         scope.launch {
