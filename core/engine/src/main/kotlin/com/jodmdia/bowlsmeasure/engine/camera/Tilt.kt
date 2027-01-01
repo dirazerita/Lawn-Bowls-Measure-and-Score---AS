@@ -11,8 +11,8 @@ object Tilt {
      * Turns an Android gravity sensor reading into the direction of gravity in the upright image.
      *
      * The sensor reports the reaction to gravity in device axes: x right, y up the screen, z out of the
-     * screen. The back camera looks along minus z. [displayRotationDegrees] is how far the picture's
-     * "up" is turned from the device's "up": 0 for a portrait photo on a phone held in portrait.
+     * screen. The back camera looks along minus z. [displayRotationDegrees] is the display rotation the
+     * photo was taken for, as in `Surface.ROTATION_90`: at 90 the picture's "up" is the device's plus x.
      */
     fun gravityInImage(sx: Double, sy: Double, sz: Double, displayRotationDegrees: Int = 0): Vec3 {
         // Gravity pulls opposite to the reading. Device (x, y, z) is camera (x, -y, -z).
@@ -20,9 +20,9 @@ object Tilt {
         val y = sy
         val z = sz
         val turned = when (((displayRotationDegrees % 360) + 360) % 360) {
-            90 -> Vec3(-y, x, z)
+            90 -> Vec3(y, -x, z)
             180 -> Vec3(-x, -y, z)
-            270 -> Vec3(y, -x, z)
+            270 -> Vec3(-y, x, z)
             else -> Vec3(x, y, z)
         }
         return turned.normalized()
