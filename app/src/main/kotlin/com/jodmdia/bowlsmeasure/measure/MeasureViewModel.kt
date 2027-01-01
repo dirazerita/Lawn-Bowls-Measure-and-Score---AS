@@ -43,6 +43,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -108,6 +110,7 @@ class MeasureViewModel @Inject constructor(
     private val photo = MutableStateFlow<Result<LoadedPhoto?>?>(null)
     private var assistant: MarkAssistant? = null
     private val measurer = HeadMeasurer()
+    private val adding = Mutex()
 
     private val _toMatch = Channel<Long>(Channel.BUFFERED)
     val toMatch: Flow<Long> = _toMatch.receiveAsFlow()
@@ -183,14 +186,17 @@ class MeasureViewModel @Inject constructor(
     fun addAt(u: Double, v: Double) {
         val a = assistant ?: return
         viewModelScope.launch {
-            val spec = settings.settings.first().jackSpec
-            val d = draft.value
-            if (d.jack == null) {
-                val m = withContext(work) { a.jackAt(u, v, spec) }
-                edit { it.copy(jack = m, selected = HeadDraft.JACK) }
-            } else {
-                val m = withContext(work) { a.bowlAt(u, v, d.jack, spec) }
-                edit { it.copy(bowls = it.bowls + BowlMark(it.nextId, m), selected = it.nextId, nextId = it.nextId + 1) }
+            // One tap after the other. A quick second tap must see the jack that the first one set.
+            adding.withLock {
+                val spec = settings.settings.first().jackSpec
+                val d = draft.value
+                if (d.jack == null) {
+                    val m = withContext(work) { a.jackAt(u, v, spec) }
+                    edit { it.copy(jack = m, selected = HeadDraft.JACK) }
+                } else {
+                    val m = withContext(work) { a.bowlAt(u, v, d.jack, spec) }
+                    edit { it.copy(bowls = it.bowls + BowlMark(it.nextId, m), selected = it.nextId, nextId = it.nextId + 1) }
+                }
             }
         }
     }

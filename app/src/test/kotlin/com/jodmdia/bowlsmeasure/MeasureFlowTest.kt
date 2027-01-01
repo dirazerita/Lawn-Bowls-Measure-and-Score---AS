@@ -162,6 +162,21 @@ class MeasureFlowTest {
     }
 
     @Test
+    fun `quick taps by hand give one jack and then bowls`() = runBlocking {
+        settings.update { it.copy(autoDetect = false) }
+        val (id, scene) = store(9002L, 90)
+        val vm = viewModel(id, -1L)
+        vm.ready { it.draft.searched }
+        val balls = listOf(scene.jack) + scene.bowls
+        for (b in balls) scene.project(b.x, b.y, b.running).let { vm.addAt(it[0], it[1]) }
+        val d = vm.ready { it.draft.bowls.size == scene.bowls.size }.draft
+        for ((ball, mark) in balls.zip(listOf(d.jack!!) + d.bowls.map { it.mark })) {
+            val p = scene.project(ball.x, ball.y, ball.running)
+            assertTrue("a circle is on its ball", hypot(p[0] - mark.u, p[1] - mark.v) < mark.radius * 0.5)
+        }
+    }
+
+    @Test
     fun `the photo is deleted and a missing photo says so`() = runBlocking {
         val (id, _) = store(9006L, 0)
         assertTrue(photos.file(id).exists())
