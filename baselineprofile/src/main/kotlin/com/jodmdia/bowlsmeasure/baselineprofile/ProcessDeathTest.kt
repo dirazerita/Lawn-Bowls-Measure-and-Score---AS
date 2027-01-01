@@ -6,6 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertEquals
@@ -25,7 +26,11 @@ class ProcessDeathTest {
     private val device = UiDevice.getInstance(inst)
     private val app = "com.jodmdia.bowlsmeasure"
 
-    private fun find(s: BySelector) = device.wait(Until.findObject(s), 20_000)
+    private fun find(s: BySelector): UiObject2? {
+        // "Pixel Launcher isn't responding" on a slow emulator covers every app.
+        device.findObject(By.text("Wait"))?.click()
+        return device.wait(Until.findObject(s), 20_000)
+    }
 
     private fun onScreen() = ByteArrayOutputStream().also(device::dumpWindowHierarchy).toString()
         .let { Regex("(?:text|content-desc)=\"([^\"]+)\"").findAll(it) }.map { it.groupValues[1] }.toList()
@@ -33,7 +38,7 @@ class ProcessDeathTest {
     private fun tap(s: BySelector) {
         val o = find(s)
         assertNotNull("$s did not appear. On the screen: ${onScreen()}", o)
-        o.click()
+        o!!.click()
         device.waitForIdle()
     }
 

@@ -13,3 +13,7 @@ adb shell input keyevent 82
 adb shell settings put secure immersive_mode_confirmations confirmed
 # A slow machine makes the system itself stop answering for a moment. Its dialog would cover the app.
 adb shell settings put global hide_error_dialogs 1
+# One that is already open belongs to the launcher, which starts while the build still uses every core.
+LAUNCHER=$(adb shell cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN | tr -d '\r' | tail -1 | cut -d/ -f1)
+adb shell am force-stop "$LAUNCHER" || true
+sleep 5
