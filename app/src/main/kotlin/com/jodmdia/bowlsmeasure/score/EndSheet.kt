@@ -5,22 +5,24 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,7 +64,7 @@ sealed interface EndTask {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EndSheet(task: EndTask, settings: MatchSettings, endNumber: Int, onSave: (EndEntry) -> Unit, onDelete: (Long) -> Unit, onMeasure: () -> Unit, onClose: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surface) {
+    ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)), containerColor = MaterialTheme.colorScheme.surface) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding()) {
             when (task) {
                 is EndTask.Add -> AddEnd(task.side, settings, endNumber, onSave, onMeasure)
@@ -131,17 +133,22 @@ private fun Label(text: Int) = Text(stringResource(text), Modifier.padding(top =
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ShotKeys(max: Int, chosen: Int?, onPick: (Int) -> Unit) {
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        for (n in 1..max) {
-            val label = pluralStringResource(R.plurals.shots, n, n)
-            val on = n == chosen
-            val c = MaterialTheme.colorScheme
-            Surface(
-                onClick = { onPick(n) },
-                modifier = Modifier.size(76.dp, 72.dp).semantics { contentDescription = label; role = Role.Button; selected = on },
-                shape = MaterialTheme.shapes.small, color = if (on) c.primary else c.surfaceContainerLowest, contentColor = if (on) c.onPrimary else c.onSurface,
-                border = BorderStroke(if (on) 3.dp else 2.dp, if (on) c.primary else c.outline),
-            ) { Box(contentAlignment = Alignment.Center) { Text(n.toString(), style = MaterialTheme.typography.displaySmall) } }
+    Column(Modifier.widthIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        for (row in (1..max).chunked(4)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                for (n in row) {
+                    val label = pluralStringResource(R.plurals.shots, n, n)
+                    val on = n == chosen
+                    val c = MaterialTheme.colorScheme
+                    Surface(
+                        onClick = { onPick(n) },
+                        modifier = Modifier.weight(1f).heightIn(min = 72.dp).semantics { contentDescription = label; role = Role.Button; selected = on },
+                        shape = MaterialTheme.shapes.small, color = if (on) c.primary else c.surfaceContainerLowest, contentColor = if (on) c.onPrimary else c.onSurface,
+                        border = BorderStroke(if (on) 3.dp else 2.dp, if (on) c.primary else c.outline),
+                    ) { Box(contentAlignment = Alignment.Center) { Text(n.toString(), style = MaterialTheme.typography.displaySmall) } }
+                }
+                repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+            }
         }
     }
 }

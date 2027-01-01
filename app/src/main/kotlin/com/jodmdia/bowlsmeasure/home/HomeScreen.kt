@@ -130,13 +130,14 @@ private fun Masthead(modifier: Modifier = Modifier) {
             if (c.isOutdoor) return@Canvas
             val w = size.width
             val h = size.height
-            val jack = Offset(w * 0.87f, h * 0.34f)
+            val jack = Offset(w - 46.dp.toPx(), 48.dp.toPx())
+            val bowl = Offset(w - 86.dp.toPx(), 72.dp.toPx())
+            // The line that a bowl draws on the green. It stays in the right third, clear of the words.
             val path = Path().apply {
-                moveTo(w * 0.42f, h * 1.05f)
-                cubicTo(w * 0.52f, h * 0.35f, w * 0.68f, h * 0.18f, w * 0.765f, h * 0.44f)
+                moveTo(w - 34.dp.toPx(), h)
+                cubicTo(w - 20.dp.toPx(), h * 0.72f, w - 56.dp.toPx(), 92.dp.toPx(), bowl.x, bowl.y)
             }
             drawPath(path, c.boardLine, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
-            val bowl = Offset(w * 0.765f, h * 0.44f)
             val rb = 19.dp.toPx()
             val rj = 9.dp.toPx()
             val d = (jack - bowl) / (jack - bowl).getDistance()

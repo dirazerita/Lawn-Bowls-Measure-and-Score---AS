@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,6 +50,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -230,20 +232,34 @@ private fun Keys(card: Scorecard, onAdd: (Side) -> Unit, onShare: () -> Unit, on
     val res = LocalResources.current
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 10.dp)) {
         when (val o = card.outcome) {
-            Outcome.InPlay -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                for (s in Side.entries) {
-                    BoardButton(stringResource(R.string.add_for, res.sideName(card.settings, s)), { onAdd(s) }, Modifier.weight(1f), ButtonRole.MAIN, UiR.drawable.ic_add, minHeight = 76.dp)
-                }
-            }
+            Outcome.InPlay -> TwoKeys(
+                { m -> BoardButton(res.sideName(card.settings, Side.A), { onAdd(Side.A) }, m, ButtonRole.MAIN, UiR.drawable.ic_add, minHeight = 76.dp) },
+                { m -> BoardButton(res.sideName(card.settings, Side.B), { onAdd(Side.B) }, m, ButtonRole.MAIN, UiR.drawable.ic_add, minHeight = 76.dp) },
+            )
             else -> {
                 Text(
                     resultLine(res, card, o), Modifier.fillMaxWidth().padding(bottom = 10.dp).semantics { liveRegion = LiveRegionMode.Polite },
                     style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    BoardButton(stringResource(R.string.share), onShare, Modifier.weight(1f), ButtonRole.PLAIN, UiR.drawable.ic_share)
-                    BoardButton(stringResource(R.string.save_close), onComplete, Modifier.weight(1f), ButtonRole.MAIN, UiR.drawable.ic_check)
-                }
+                TwoKeys(
+                    { m -> BoardButton(stringResource(R.string.share), onShare, m, ButtonRole.PLAIN, UiR.drawable.ic_share) },
+                    { m -> BoardButton(stringResource(R.string.save_close), onComplete, m, ButtonRole.MAIN, UiR.drawable.ic_check) },
+                )
+            }
+        }
+    }
+}
+
+/** Two keys side by side with the same height, or one above the other when large text leaves no room. */
+@Composable
+private fun TwoKeys(first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit) {
+    BoxWithConstraints {
+        if (maxWidth.value / LocalDensity.current.fontScale < 320f) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { first(Modifier.fillMaxWidth()); second(Modifier.fillMaxWidth()) }
+        } else {
+            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                first(Modifier.weight(1f).fillMaxHeight())
+                second(Modifier.weight(1f).fillMaxHeight())
             }
         }
     }
@@ -282,21 +298,23 @@ fun Board(card: Scorecard, outdoor: Boolean, onMat: (Side) -> Unit, plateHeight:
     Column(
         modifier.fillMaxWidth().background(c.board, MaterialTheme.shapes.large).then(if (outdoor) Modifier.border(4.dp, c.onBoard, MaterialTheme.shapes.large) else Modifier).padding(14.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            for (s in Side.entries) {
-                val name = res.sideName(card.settings, s)
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Row(Modifier.heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                        SideMarker(card.settings.colour(s), s == Side.A, size = 24.dp)
-                        Spacer(Modifier.width(8.dp))
-                        Text(name, color = c.onBoard, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    }
-                    NumberPlate(card.boardShots(s), Modifier.fillMaxWidth().height(plateHeight), pluralStringResource(R.plurals.side_shots, card.boardShots(s), name, card.boardShots(s)))
-                    if (card.isSets) Text(stringResource(R.string.sets_won, halfSets(card.halfSets(s))), Modifier.padding(top = 6.dp), color = c.onBoard, style = MaterialTheme.typography.titleLarge)
-                    if (!card.isOver) MatSpot(card.nextMat == s, card.nextMat == null, name) { onMat(s) }
-                }
+        // Row by row and not side by side, so the plates stay level when one name needs two lines.
+        BothSides(Alignment.CenterVertically) { s ->
+            Row(Modifier.heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                SideMarker(card.settings.colour(s), s == Side.A, size = 24.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(res.sideName(card.settings, s), color = c.onBoard, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
+        Spacer(Modifier.height(6.dp))
+        BothSides { s ->
+            val n = card.boardShots(s)
+            NumberPlate(n, Modifier.fillMaxWidth().height(plateHeight), pluralStringResource(R.plurals.side_shots, n, res.sideName(card.settings, s), n))
+        }
+        if (card.isSets) {
+            BothSides { s -> Text(stringResource(R.string.sets_won, halfSets(card.halfSets(s))), Modifier.padding(top = 6.dp), color = c.onBoard, style = MaterialTheme.typography.titleLarge) }
+        }
+        if (!card.isOver) BothSides { s -> MatSpot(card.nextMat == s, card.nextMat == null, res.sideName(card.settings, s)) { onMat(s) } }
         HorizontalDivider(Modifier.padding(vertical = 10.dp), color = c.boardLine, thickness = if (outdoor) 3.dp else 1.5.dp)
         val last = card.lastEnd
         val now = when {
@@ -317,6 +335,13 @@ fun Board(card: Scorecard, outdoor: Boolean, onMat: (Side) -> Unit, plateHeight:
         } else {
             Text(res.formatName(card.settings), color = c.onBoardQuiet, style = MaterialTheme.typography.bodyLarge)
         }
+    }
+}
+
+@Composable
+private fun BothSides(alignment: Alignment.Vertical = Alignment.Top, content: @Composable (Side) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = alignment) {
+        for (s in Side.entries) Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { content(s) }
     }
 }
 

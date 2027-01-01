@@ -90,7 +90,6 @@ android {
     }
 
     androidResources {
-        generateLocaleConfig = true
         localeFilters += listOf("en", "en-rGB", "en-rAU", "en-rNZ", "en-rZA", "en-rCA")
     }
 
@@ -101,7 +100,10 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
-        unitTests.all { it.maxHeapSize = "3g" }
+        unitTests.all {
+            it.maxHeapSize = "3g"
+            it.testLogging { showStandardStreams = true }
+        }
     }
 
     lint {

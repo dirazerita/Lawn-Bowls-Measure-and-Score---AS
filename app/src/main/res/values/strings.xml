@@ -71,7 +71,7 @@
     <string name="mark_bowl">Bowl, %1$s</string>
     <string name="mark_bowl_ranked">Number %1$d, %2$s, %3$s from the jack</string>
     <string name="too_close_title">Too close to call</string>
-    <string name="closest_side">%1$s is closest</string>
+    <string name="closest_side">Closest: %1$s</string>
     <string name="closest_bowl">Number 1 is closest</string>
     <string name="gap_to_jack">%1$s from the jack</string>
     <string name="range">%1$s to %2$s</string>
@@ -79,7 +79,7 @@
     <string name="range_note">The smaller figures are the range in which the true gap lies 95 times out of 100, according to our tests on computer-made photos.</string>
     <string name="assign_hint">Choose a team for every bowl to count the shots.</string>
     <string name="shots_unsure">The shot count is not certain. Measure the close bowls by hand.</string>
-    <string name="shots_unsure_range">%1$s may hold %2$d to %3$d shots. Measure the close bowls by hand.</string>
+    <string name="shots_unsure_range">%2$d to %3$d shots to %1$s, depending on the close bowls. Measure those by hand.</string>
     <string name="measured_by_hand">Enter the end myself</string>
     <string name="save_picture">Save the picture</string>
     <string name="share_picture">Share the picture</string>
@@ -114,7 +114,6 @@
     <string name="format_sets">%1$d sets of %2$d ends</string>
     <string name="format_open">no limit</string>
     <string name="scorecard">Scorecard</string>
-    <string name="add_for">%1$s</string>
     <string name="outdoor_on">Turn outdoor mode on</string>
     <string name="outdoor_off">Turn outdoor mode off</string>
     <string name="edit_match">Edit match</string>
@@ -301,12 +300,12 @@
         <item quantity="other">%1$d ends</item>
     </plurals>
     <plurals name="holds_shots">
-        <item quantity="one">%1$s holds %2$d shot</item>
-        <item quantity="other">%1$s holds %2$d shots</item>
+        <item quantity="one">%2$d shot to %1$s</item>
+        <item quantity="other">%2$d shots to %1$s</item>
     </plurals>
     <plurals name="last_end">
-        <item quantity="one">Last end: %1$s %2$d shot</item>
-        <item quantity="other">Last end: %1$s %2$d shots</item>
+        <item quantity="one">Last end: %2$d shot to %1$s</item>
+        <item quantity="other">Last end: %2$d shots to %1$s</item>
     </plurals>
     <plurals name="played_won">
         <item quantity="one">%1$d match, %2$d won</item>

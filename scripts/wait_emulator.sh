@@ -1,0 +1,10 @@
+#!/bin/bash
+# Waits for the emulator, lays the phone flat and switches animations off.
+set -e
+timeout 400 adb wait-for-device || { tail -40 /tmp/emulator.log /tmp/sdk.log; exit 1; }
+for _ in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
+[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { tail -40 /tmp/emulator.log; exit 1; }
+adb emu sensor set acceleration 0:0:9.81
+for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
+adb shell input keyevent 82
+adb shell settings put secure immersive_mode_confirmations confirmed

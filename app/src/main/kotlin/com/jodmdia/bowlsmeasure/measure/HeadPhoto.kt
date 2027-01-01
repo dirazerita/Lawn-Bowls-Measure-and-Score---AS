@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -109,7 +110,7 @@ fun HeadPhoto(
     }
 
     Box(
-        modifier.clipToBounds().onSizeChanged { box = Size(it.width.toFloat(), it.height.toFloat()) }.pointerInput(Unit) {
+        modifier.testTag("photo").clipToBounds().onSizeChanged { box = Size(it.width.toFloat(), it.height.toFloat()) }.pointerInput(Unit) {
             awaitEachGesture {
                 val down = awaitFirstDown()
                 val target = hit(down.position)
@@ -228,8 +229,10 @@ internal fun DrawScope.drawHead(
         if (rank != null && style != null) drawRank(rank.toString(), style, at, (r * 0.52f).coerceIn(9.dp.toPx(), 24.dp.toPx()), face)
         b.side?.let { s ->
             val c = sideColour(s)
-            val q = at + Offset(r * 0.72f, r * 0.72f)
             val k = (r * 0.26f).coerceIn(6.dp.toPx(), 13.dp.toPx())
+            // On the far side from the jack, clear of the rank number and of the line.
+            val away = if (jack == null) Offset(1f, 1f) else at - view.toScreen(jack.u, jack.v)
+            val q = at + away / away.getDistance().coerceAtLeast(1f) * (r + k * 0.8f)
             drawCircle(Casing, k * 1.25f, q)
             drawCircle(Color.White, k * 1.05f, q)
             if (s == Side.A) drawCircle(c.color, k * 0.88f, q) else drawCircle(c.color, k * 0.66f, q, style = Stroke(k * 0.42f))

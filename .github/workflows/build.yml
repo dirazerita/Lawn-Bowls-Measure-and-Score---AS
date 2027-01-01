@@ -41,3 +41,47 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - run: ./gradlew testDebugUnitTest --continue --console=plain
+      - if: failure()
+        run: for m in app core/data core/ads; do python3 scripts/print_test_failures.py $m/build/test-results; done
+
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - run: ./gradlew lintDebug --continue --console=plain
+      - name: Findings
+        if: always()
+        run: find . -name 'lint-results-*.txt' -exec sh -c 'echo "== $1"; cat "$1"' _ {} \;
+
+  # Release APK and bundle with made-up ad IDs and a key that exists only inside this job.
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Without release values the build stops with a clear message
+        run: |
+          if ./gradlew :app:assembleRelease --console=plain > out.txt 2>&1; then echo "ERROR it built"; exit 1; fi
+          grep -A12 "Release build stopped" out.txt
+      - name: Build
+        env:
+          ADMOB_APP_ID: ca-app-pub-1111111111111111~1111111111
+          ADMOB_BANNER_ID: ca-app-pub-1111111111111111/2222222222
+          ADMOB_INTERSTITIAL_ID: ca-app-pub-1111111111111111/3333333333
+          ADMOB_NATIVE_ID: ca-app-pub-1111111111111111/4444444444
+          ADMOB_REWARDED_ID: ca-app-pub-1111111111111111/5555555555
+          RELEASE_STORE_FILE: ${{ runner.temp }}/ci.jks
+          RELEASE_STORE_PASSWORD: temporary-ci-only
+          RELEASE_KEY_ALIAS: ci
+          RELEASE_KEY_PASSWORD: temporary-ci-only
+        run: |
+          keytool -genkeypair -keystore "$RELEASE_STORE_FILE" -storepass "$RELEASE_STORE_PASSWORD" -alias ci -keyalg RSA -keysize 2048 -validity 2 -dname "CN=ci"
+          ./gradlew :app:assembleRelease :app:bundleRelease --console=plain
+      - name: Inspect
+        run: scripts/check_release.sh

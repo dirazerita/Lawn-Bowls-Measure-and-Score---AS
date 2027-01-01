@@ -5,13 +5,16 @@ import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import com.jodmdia.bowlsmeasure.core.data.UsageCounters
 import com.jodmdia.bowlsmeasure.track.ReviewRule
+import java.io.File
 import java.util.Locale
+import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.w3c.dom.Element
 
 @RunWith(RobolectricTestRunner::class)
 class RulesTest {
@@ -46,12 +49,27 @@ class RulesTest {
 
     @Test
     fun `each region reads its own words`() {
-        assertEquals("Club championship", texts("GB").getString(R.string.setup_competition_example))
+        for (r in listOf("GB", "IE", "IN", "US")) assertEquals(r, "Club championship", texts(r).getString(R.string.setup_competition_example))
         assertEquals("Saturday pennant", texts("AU").getString(R.string.setup_competition_example))
         assertEquals("Interclub", texts("NZ").getString(R.string.setup_competition_example))
         assertEquals("District league", texts("ZA").getString(R.string.setup_competition_example))
         assertEquals("Provincial playdowns", texts("CA").getString(R.string.setup_competition_example))
         assertTrue("Kitty" in texts("AU").getStringArray(R.array.glossary_words))
+    }
+
+    private fun entries(folder: String): Map<String, String> {
+        val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File("src/main/res/$folder/strings.xml"))
+        val all = doc.documentElement.childNodes
+        return (0 until all.length).mapNotNull { all.item(it) as? Element }.associate { it.getAttribute("name") to it.textContent.trim() }
+    }
+
+    @Test
+    fun `plain English repeats every word that a region changes`() {
+        val base = entries("values")
+        val plain = entries("values-en")
+        val changed = listOf("AU", "NZ", "ZA", "CA").flatMap { entries("values-en-r$it").keys }.toSet()
+        assertEquals(changed, plain.keys)
+        for ((k, v) in plain) assertEquals(k, base[k], v)
     }
 
     @Test

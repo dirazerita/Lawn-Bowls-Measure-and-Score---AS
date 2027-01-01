@@ -1,0 +1,185 @@
+package com.jodmdia.bowlsmeasure
+
+import android.Manifest
+import android.content.Context
+import android.provider.MediaStore
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import java.io.File
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.FixMethodOrder
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+
+/** The app as a user has it: the real activity, database, camera, ads and consent code. */
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class AppFlowTest {
+
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    private val inst = InstrumentationRegistry.getInstrumentation()
+    private val context: Context = inst.targetContext
+    private val device = UiDevice.getInstance(inst)
+
+    private fun shell(command: String): String = device.executeShellCommand(command)
+
+    private fun exists(m: SemanticsMatcher) = compose.onAllNodes(m).fetchSemanticsNodes().isNotEmpty()
+
+    private fun waitFor(m: SemanticsMatcher, ms: Long = 20_000) = compose.waitUntil("${m.description} did not appear", ms) { exists(m) }
+
+    private fun tap(text: String) {
+        val m = hasText(text, substring = true) and hasClickAction()
+        waitFor(m)
+        compose.onAllNodes(m).onFirst().performClick()
+    }
+
+    private fun tapIcon(label: String) {
+        val m = hasContentDescription(label) and hasClickAction()
+        waitFor(m)
+        compose.onAllNodes(m).onFirst().performClick()
+    }
+
+    @Before
+    fun home() {
+        device.setOrientationNatural()
+        waitFor(hasText("New match", substring = true) or hasText("Start"))
+        if (exists(hasText("Start") and hasClickAction())) tap("Start")
+        waitFor(hasText("New match", substring = true))
+    }
+
+    @After
+    fun restore() {
+        shell("svc wifi enable")
+        shell("svc data enable")
+        device.setOrientationNatural()
+        device.unfreezeRotation()
+    }
+
+    private fun startMatch() {
+        tap("New match")
+        tap("Start match")
+        waitFor(hasText("No ends yet", substring = true))
+    }
+
+    private fun end(team: String, shots: Int) {
+        tap(team)
+        tapIcon(if (shots == 1) "1 shot" else "$shots shots")
+        compose.waitUntil(10_000) { !exists(hasText("Measure this head")) }
+    }
+
+    /** The whole card from the first tap to the list of past matches, without any network. */
+    @Test
+    fun a_matchWithoutNetwork() {
+        shell("svc wifi disable")
+        shell("svc data disable")
+        startMatch()
+        repeat(6) { end("Team 1", 3) }
+        end("Team 2", 1)
+        end("Team 1", 3)
+        waitFor(hasText("Team 1 won 21 to 1", substring = true))
+        tap("Save and close")
+        waitFor(hasText("Past matches", substring = true))
+        tap("Past matches")
+        waitFor(hasText("21", substring = true))
+    }
+
+    @Test
+    fun b_rotationAndRecreateKeepTheCard() {
+        startMatch()
+        end("Team 1", 2)
+        waitFor(hasContentDescription("End 1, Team 1 scored 2. Team 1 2, Team 2 0"))
+        device.setOrientationLandscape()
+        compose.waitForIdle()
+        waitFor(hasContentDescription("End 1, Team 1 scored 2. Team 1 2, Team 2 0"))
+        device.setOrientationNatural()
+        compose.activityRule.scenario.recreate()
+        waitFor(hasContentDescription("End 1, Team 1 scored 2. Team 1 2, Team 2 0"))
+        // Change the end, delete it, and bring it back.
+        tapIcon("End 1, Team 1 scored 2. Team 1 2, Team 2 0")
+        tap("Delete this end")
+        waitFor(hasText("No ends yet", substring = true))
+        tapIcon("Undo")
+        waitFor(hasContentDescription("End 1, Team 1 scored 2. Team 1 2, Team 2 0"))
+    }
+
+    @Test
+    fun c_deniedCameraLeavesTheScorecard() {
+        assumeTrue("the camera is already allowed", shell("dumpsys package ${context.packageName}").substringAfter("runtime permissions").contains("CAMERA: granted=false") || !granted())
+        tap("Measure")
+        tap("Allow the camera")
+        val deny = device.wait(Until.findObject(By.res(java.util.regex.Pattern.compile(".*permission_deny_button"))), 15_000)
+        assertNotNull("Android's own question did not appear", deny)
+        deny.click()
+        waitFor(hasText("Not now, use the scorecard only"))
+        tap("Not now")
+        waitFor(hasText("New match", substring = true))
+        startMatch()
+        end("Team 2", 1)
+    }
+
+    private fun granted() = context.checkSelfPermission(Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    private fun galleryCount() = context.contentResolver.query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.Images.Media._ID), null, null, null)?.use { it.count } ?: 0
+
+    /** Needs the emulator's gravity set to "flat": `adb emu sensor set acceleration 0:0:9.81`. */
+    @Test
+    fun d_photoIsPrivateAndGoesAway() {
+        inst.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.CAMERA)
+        val folder = File(context.cacheDir, "measure")
+        val before = galleryCount()
+        tap("Measure")
+        waitFor(hasContentDescription("Take the photo") and hasClickAction())
+        waitFor(hasText("Level. Take the photo.", substring = true))
+        Thread.sleep(3_000)
+        tapIcon("Take the photo")
+        waitFor(hasText("Mark the head"), 60_000)
+        assertTrue("the photo is in the private cache", folder.listFiles().orEmpty().any { it.name.endsWith(".jpg") })
+
+        // The picture of the emulator has no head in it, so mark one by hand.
+        compose.waitUntil(60_000) { !exists(hasText("Looking for the jack", substring = true)) }
+        if (exists(hasText("Start again", substring = true))) tap("Start again")
+        val photo = SemanticsMatcher("photo") { it.config.getOrNull(SemanticsProperties.TestTag) == "photo" }
+        fun tapPhoto(x: Float, y: Float) = compose.onNode(photo).performTouchInput { down(center.copy(x = width * x, y = height * y)); up() }
+        tapPhoto(0.5f, 0.5f)
+        waitFor(hasText("Jack"))
+        tapPhoto(0.3f, 0.3f)
+        waitFor(hasText("Bowl"))
+        device.pressBack()
+        waitFor(hasText("New match", substring = true))
+        compose.waitUntil("the photo is still there", 10_000) { folder.listFiles().orEmpty().isEmpty() }
+        assertEquals("the gallery got a picture", before, galleryCount())
+    }
+
+    @Test
+    fun e_everyPageOpens() {
+        for ((page, sign) in listOf("Players" to "Players", "Guide" to "How to hold the phone", "Settings" to "Measuring", "Past matches" to "Past matches")) {
+            tap(page)
+            waitFor(hasText(sign, substring = true))
+            waitFor(hasContentDescription("Back") and hasClickAction())
+            tapIcon("Back")
+            waitFor(hasText("New match", substring = true))
+        }
+    }
+}

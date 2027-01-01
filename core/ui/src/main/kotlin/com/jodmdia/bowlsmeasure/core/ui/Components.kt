@@ -61,6 +61,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -99,12 +102,15 @@ fun NumberPlate(number: Int, modifier: Modifier = Modifier, description: String?
     ) {
         // Sized from the plate and not from the font scale: the digits are already as large as they can be.
         val perDigit = maxWidth.value / maxOf(text.length, 2) / 0.47f
-        val size = minOf(maxHeight.value * 0.98f, perDigit).coerceAtLeast(12f) / LocalDensity.current.fontScale
+        val size = with(LocalDensity.current) { minOf(maxHeight.value * if (c.isOutdoor) 1.15f else 1.02f, perDigit).coerceAtLeast(12f).dp.toSp() }
         Text(
-            text, color = c.onPlate, maxLines = 1, softWrap = false,
-            fontFamily = BoardFont, fontWeight = FontWeight.Bold, fontSize = size.sp, lineHeight = size.sp,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = if (c.isOutdoor) 0.dp else (maxHeight.value * 0.05f).dp),
+            text, color = c.onPlate, maxLines = 1, softWrap = false, textAlign = TextAlign.Center,
+            style = TextStyle(
+                fontFamily = BoardFont, fontWeight = FontWeight.Bold, fontSize = size, lineHeight = size,
+                lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+            ),
+            // The line box may be taller than the plate. Only the digits matter, and they sit in its middle.
+            modifier = Modifier.wrapContentSize(unbounded = true).padding(top = if (c.isOutdoor) 0.dp else (maxHeight.value * 0.07f).dp),
         )
     }
 }
