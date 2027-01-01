@@ -118,7 +118,7 @@ fun ScoreRouteScreen(onBack: () -> Unit, onEdit: () -> Unit, onMeasure: () -> Un
         ui, snack, onBack, onEdit, onMeasure,
         ScoreActions(
             save = vm::saveEnd, deleteEnd = vm::deleteEnd, mat = vm::giveMat, undo = vm::undo, redo = vm::redo, finish = vm::finish, reopen = vm::reopen,
-            deleteMatch = vm::deleteMatch, outdoor = vm::setOutdoor, complete = { vm.complete(onSaved) },
+            deleteMatch = vm::deleteMatch, outdoor = vm::setOutdoor, complete = { if (vm.complete()) onSaved() else onBack() },
         ),
     )
 }

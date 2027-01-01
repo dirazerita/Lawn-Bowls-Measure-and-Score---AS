@@ -20,6 +20,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -48,6 +49,12 @@ class ScoreViewModel @Inject constructor(
 
     val ui = combine(matches.watch(id), settings.settings) { m, s -> if (m == null) ScoreUi.Gone else ScoreUi.Ready(m, s) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ScoreUi.Loading)
+
+    private var openedFinished = false
+
+    init {
+        viewModelScope.launch { openedFinished = matches.watch(id).first()?.card?.isOver == true }
+    }
 
     private val _notes = Channel<ScoreNote>(Channel.BUFFERED)
     val notes = _notes.receiveAsFlow()
@@ -82,10 +89,16 @@ class ScoreViewModel @Inject constructor(
         viewModelScope.launch { settings.update { it.copy(outdoor = on) } }
     }
 
-    /** The user closes a finished card. This is the completed core task. */
-    fun complete(then: () -> Unit) {
+    /**
+     * The user closes a finished card. This is the completed core task, and it counts once.
+     *
+     * @return false for a card that was already finished when it was opened, for example from past matches
+     */
+    fun complete(): Boolean {
+        if (openedFinished) return false
+        openedFinished = true
         actions.matchCompleted()
-        then()
+        return true
     }
 
     private fun edit(note: ScoreNote?, block: suspend () -> Unit) {
