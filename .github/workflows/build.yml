@@ -1,0 +1,25 @@
+name: build
+on:
+  workflow_dispatch:
+  push:
+    paths-ignore: ['**.md', 'release/**', 'docs/**', 'scripts/**']
+permissions:
+  contents: read
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  # A fresh clone whose local.properties holds only sdk.dir, as the hand-over requires.
+  fresh-clone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: local.properties with sdk.dir only
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - name: gradlew help
+        run: env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew help --warning-mode=all
+      - name: gradlew clean assembleDebug
+        run: env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew clean assembleDebug --warning-mode=all
