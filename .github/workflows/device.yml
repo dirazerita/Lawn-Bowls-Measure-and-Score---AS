@@ -49,6 +49,13 @@ jobs:
         run: ./gradlew :baselineprofile:connectedBenchmarkReleaseAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.jodmdia.bowlsmeasure.baselineprofile.ProcessDeathTest --console=plain
       - name: Baseline profile
         run: ./gradlew :app:generateReleaseBaselineProfile -Pandroid.testInstrumentationRunnerArguments.class=com.jodmdia.bowlsmeasure.baselineprofile.BaselineProfileGenerator --console=plain
+      - name: Cold start of the shrunk build, for information
+        run: |
+          adb install -r "$(find app/build/outputs/apk/benchmarkRelease -name '*.apk' | head -1)"
+          for i in 1 2 3 4 5 6; do
+            adb shell am force-stop com.jodmdia.bowlsmeasure; sleep 2
+            adb shell am start -W -n com.jodmdia.bowlsmeasure/.MainActivity | grep TotalTime | sed 's/^/RESULT cold start /'
+          done
       - name: Reports
         if: failure()
         run: |

@@ -38,7 +38,7 @@ Contents: [Checklist](#checklist) · [Needs owner check](#needs-owner-check) · 
 
 ### Phase 6, release pack
 - [x] `/release` files, `OPEN_IN_ANDROID_STUDIO.md`, `ROADMAP.md`
-- [ ] `LICENSES.md`
+- [x] `LICENSES.md`
 
 ## Needs owner check
 
