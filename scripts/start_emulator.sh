@@ -13,4 +13,4 @@ IMAGE="system-images;android-$API;google_apis;x86_64"
 yes | "$SDK/sdkmanager" --install emulator platform-tools "$IMAGE" > /tmp/sdk.log 2>&1 || { tail -5 /tmp/sdk.log; exit 1; }
 echo no | "$SDK/avdmanager" create avd --force --name ci --package "$IMAGE" --device pixel_6
 exec "$ANDROID_HOME/emulator/emulator" -avd ci -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
-  -camera-back emulated -memory 3072 -cores 2 > /tmp/emulator.log 2>&1
+  -camera-back emulated -memory 4096 -cores 4 > /tmp/emulator.log 2>&1

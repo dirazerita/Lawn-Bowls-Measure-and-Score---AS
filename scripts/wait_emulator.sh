@@ -11,3 +11,5 @@ adb emu sensor set acceleration 0:0:9.81
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
 adb shell input keyevent 82
 adb shell settings put secure immersive_mode_confirmations confirmed
+# A slow machine makes the system itself stop answering for a moment. Its dialog would cover the app.
+adb shell settings put global hide_error_dialogs 1

@@ -2,6 +2,8 @@ package com.jodmdia.bowlsmeasure
 
 import android.Manifest
 import android.content.Context
+import android.net.ConnectivityManager
+import android.os.SystemClock
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
@@ -27,6 +29,7 @@ import java.io.File
 import java.util.regex.Pattern
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Assume.assumeTrue
@@ -99,7 +102,12 @@ class AppFlowTest {
             val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
             d.executeShellCommand("svc wifi disable")
             d.executeShellCommand("svc data disable")
+            val end = SystemClock.uptimeMillis() + 30_000
+            while (network() != null && SystemClock.uptimeMillis() < end) Thread.sleep(200)
+            assertNull("there is still a network", network())
         }
+
+        private fun network() = InstrumentationRegistry.getInstrumentation().targetContext.getSystemService(ConnectivityManager::class.java).activeNetwork
     }
 
     @Before
@@ -142,6 +150,7 @@ class AppFlowTest {
         waitFor(hasText("Past matches", substring = true))
         tap("Past matches")
         waitFor(hasText("21", substring = true))
+        assertNull("the network came back", network())
     }
 
     @Test

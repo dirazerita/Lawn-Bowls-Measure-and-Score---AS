@@ -69,6 +69,9 @@ class CameraViewModel @Inject constructor(
     private val _ui = MutableStateFlow(CameraUi(problem = if (sensor.exists) null else CameraProblem.NO_LEVEL_SENSOR))
     val ui = _ui.asStateFlow()
 
+    /** The latest reading, exact. [ui] holds a calmer copy for drawing. */
+    private var gravity: Vec3? = null
+
     private val _surface = MutableStateFlow<SurfaceRequest?>(null)
     val surface = _surface.asStateFlow()
 
@@ -110,30 +113,37 @@ class CameraViewModel @Inject constructor(
 
     /** @param rotation the display rotation, one of `Surface.ROTATION_*` */
     suspend fun watchLevel(rotation: () -> Int) = sensor.readings().collect { r ->
-        _ui.update { it.copy(gravity = Tilt.gravityInImage(r.x, r.y, r.z, degreesOf(rotation()))) }
+        val g = Tilt.gravityInImage(r.x, r.y, r.z, degreesOf(rotation()))
+        gravity = g
+        // The page draws again only when the bubble would visibly move. A phone at rest then costs nothing.
+        _ui.update { old ->
+            val shown = old.gravity
+            val still = shown != null && (shown.normalized() - g.normalized()).length() < SMALL_MOVE && old.level == Tilt.isAcceptable(g)
+            if (still) old else old.copy(gravity = g)
+        }
     }
 
     fun clearProblem() = _ui.update { if (it.problem == CameraProblem.MOVED || it.problem == CameraProblem.FAILED) it.copy(problem = null) else it }
 
     fun takePhoto(rotation: Int) {
         val cam = camera ?: return
-        val before = _ui.value.gravity ?: return
-        if (_ui.value.busy || !_ui.value.level) return
+        val before = gravity ?: return
+        if (_ui.value.busy || !Tilt.isAcceptable(before)) return
         _ui.update { it.copy(busy = true, problem = null) }
         viewModelScope.launch {
             try {
                 capture.targetRotation = rotation
                 val (id, file) = photos.newPhoto()
                 shoot(file)
-                val after = _ui.value.gravity ?: before
+                val after = gravity ?: before
                 // The sensor reading at the shutter and the one after it bracket the real moment.
-                val gravity = (before + after).normalized()
-                if (!Tilt.isAcceptable(gravity) || !Tilt.isAcceptable(after)) {
+                val mean = (before + after).normalized()
+                if (!Tilt.isAcceptable(mean) || !Tilt.isAcceptable(after)) {
                     photos.delete(id)
                     _ui.update { it.copy(busy = false, problem = CameraProblem.MOVED) }
                     return@launch
                 }
-                val info = withContext(work) { describe(file, cam.cameraInfo.cameraCharacteristics, cam.cameraInfo.getSensorRotationDegrees(rotation), gravity) }
+                val info = withContext(work) { describe(file, cam.cameraInfo.cameraCharacteristics, cam.cameraInfo.getSensorRotationDegrees(rotation), mean) }
                 photos.saveInfo(id, info)
                 _done.send(id)
                 _ui.update { it.copy(busy = false) }
@@ -193,5 +203,10 @@ class CameraViewModel @Inject constructor(
         Surface.ROTATION_180 -> 180
         Surface.ROTATION_270 -> 270
         else -> 0
+    }
+
+    private companion object {
+        /** About a tenth of a degree. */
+        const val SMALL_MOVE = 0.0017
     }
 }
