@@ -2,7 +2,7 @@ name: build
 on:
   workflow_dispatch:
   push:
-    paths-ignore: ['**.md', 'release/**', 'docs/**', 'scripts/**']
+    paths-ignore: ['**.md', 'release/**', 'docs/**', 'scripts/**', '.github/workflows/api.yml', '.github/workflows/versions.yml']
 permissions:
   contents: read
 concurrency:

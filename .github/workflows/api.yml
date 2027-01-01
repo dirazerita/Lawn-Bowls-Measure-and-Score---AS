@@ -1,0 +1,13 @@
+name: api
+on:
+  workflow_dispatch:
+  push:
+    paths: ['scripts/api_dump.sh', '.github/workflows/api.yml']
+permissions:
+  contents: read
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/api_dump.sh
