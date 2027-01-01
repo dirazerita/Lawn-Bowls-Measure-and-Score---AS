@@ -159,7 +159,12 @@ class AppFlowTest {
         if (!offline) {
             // With a network, Google's test ad may show here. Close it as a user would.
             compose.waitUntil(20_000) { device.hasObject(By.text("Test Ad")) || exists(hasText("Past matches", substring = true)) }
-            if (device.hasObject(By.text("Test Ad"))) (device.findObject(By.desc("Close")) ?: device.findObject(By.text("Close"))).click()
+            if (device.hasObject(By.text("Test Ad"))) {
+                Log.i("AppFlowTest", "RESULT Google's test ad showed after the match was saved")
+                // The close button comes a moment after the ad.
+                val close = device.wait(Until.findObject(By.desc("Close")), 10_000) ?: device.findObject(By.text("Close"))
+                if (close != null) close.click() else device.pressBack()
+            }
         }
         waitFor(hasText("Past matches", substring = true))
         tap("Past matches")
