@@ -140,8 +140,8 @@ Targets: median under 3 mm, 95th percentile under 8 mm, winner right in 98% of t
 | 16 KB memory pages: every 64-bit library and the APK's alignment | GitHub | passed |
 | Flows on emulators, Android 8.0 (API 26) and Android 16 (API 36): a full match, rotation and restart of the page with an open match, delete and undo of an end, camera refused, a photo taken, marked by hand and deleted, every page opens, PDF with one page and with several | GitHub | all 7 passed on both. On Android 16 the match ran with no network at all, and the test checks that. The Android 8 emulator cannot switch its network off, so there the match ran online and Google's test ad showed after the match was saved. |
 | Process death: Android stops the app in the background, the same card comes back. Runs on the R8 build. | GitHub, API 36 | passed |
-| Baseline profile | GitHub, API 36 | made in 7:46 min and stored in `app/src/release/generated`, 43,941 rules |
-| Cold start of the R8 build, for information | GitHub, emulator without a graphics card | 500 to 604 ms in six starts. A mid-range phone is not measured. |
+| Baseline profile | GitHub, API 36 | made on the final code and stored in `app/src/release/generated`, 43,354 rules |
+| Cold start of the R8 build, for information | GitHub, emulator without a graphics card | 531 to 687 ms in six starts of the final build (500 to 604 ms in an earlier run). A mid-range phone is not measured. |
 
 Found and fixed by these tests: Australian words on British phones, digits cut off on small plates, a wrong format string in the line for a drawn match, button names broken in the middle at 200% text, full-screen ads that would have expired during a long match, a shutter button that looked ready while the camera was still starting and then did nothing, a quick double tap on Back that left an empty page, a saved match that counted as completed again each time its card was closed (and could bring an ad each time), a level bubble that redrew the page for every sensor reading even with the phone at rest, and two taps for each ball where one is enough.
 
