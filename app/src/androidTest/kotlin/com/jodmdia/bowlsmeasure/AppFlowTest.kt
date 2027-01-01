@@ -3,7 +3,9 @@ package com.jodmdia.bowlsmeasure
 import android.Manifest
 import android.content.Context
 import android.net.ConnectivityManager
+import android.os.Build
 import android.os.SystemClock
+import android.util.Log
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeTimeoutException
@@ -73,7 +75,12 @@ class AppFlowTest {
     }
 
     private fun appears(what: String, s: BySelector, ms: Long) {
-        if (!device.wait(Until.hasObject(s), ms)) fail("$what did not appear. On the screen: ${onScreen()}")
+        // Compose draws new frames only while its own test clock runs, so the wait has to go through it.
+        try {
+            compose.waitUntil(ms) { device.hasObject(s) }
+        } catch (_: ComposeTimeoutException) {
+            fail("$what did not appear. On the screen: ${onScreen()}")
+        }
     }
 
     /** The row may be below the edge of the screen. */
@@ -104,7 +111,8 @@ class AppFlowTest {
             d.executeShellCommand("svc data disable")
             val end = SystemClock.uptimeMillis() + 30_000
             while (network() != null && SystemClock.uptimeMillis() < end) Thread.sleep(200)
-            assertNull("there is still a network", network())
+            // The emulator of Android 8 keeps its network whatever a shell command says.
+            if (Build.VERSION.SDK_INT >= 30) assertNull("there is still a network", network())
         }
 
         private fun network() = InstrumentationRegistry.getInstrumentation().targetContext.getSystemService(ConnectivityManager::class.java).activeNetwork
@@ -146,11 +154,18 @@ class AppFlowTest {
         end("Team 2", 1)
         end("Team 1", 3)
         waitFor(hasText("Team 1 won 21 to 1", substring = true))
+        val offline = network() == null
         tap("Save and close")
+        if (!offline) {
+            // With a network, Google's test ad may show here. Close it as a user would.
+            compose.waitUntil(20_000) { device.hasObject(By.text("Test Ad")) || exists(hasText("Past matches", substring = true)) }
+            if (device.hasObject(By.text("Test Ad"))) (device.findObject(By.desc("Close")) ?: device.findObject(By.text("Close"))).click()
+        }
         waitFor(hasText("Past matches", substring = true))
         tap("Past matches")
         waitFor(hasText("21", substring = true))
-        assertNull("the network came back", network())
+        if (offline) assertNull("the network came back", network())
+        Log.i("AppFlowTest", "RESULT the match ran " + if (offline) "without any network" else "with a network")
     }
 
     @Test
@@ -204,7 +219,8 @@ class AppFlowTest {
         Configurator.getInstance().waitForIdleTimeout = 0
         appears("the shutter", By.desc("Take the photo"), 30_000)
         appears("the level sign", By.textStartsWith("Level. Take the photo."), 30_000)
-        Thread.sleep(3_000)
+        val warm = SystemClock.uptimeMillis() + 3_000
+        compose.waitUntil(10_000) { SystemClock.uptimeMillis() > warm }
         device.findObject(By.desc("Take the photo")).click()
         appears("the marking page", By.text("Mark the head"), 60_000)
         assertTrue("the photo is in the private cache", folder.listFiles().orEmpty().any { it.name.endsWith(".jpg") })

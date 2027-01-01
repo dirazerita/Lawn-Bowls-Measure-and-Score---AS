@@ -27,6 +27,8 @@ jobs:
       - run: scripts/gradle_ci.sh :app:assembleDebug :app:assembleDebugAndroidTest
       - run: scripts/wait_emulator.sh
       - run: scripts/gradle_ci.sh :app:connectedDebugAndroidTest
+      - if: always()
+        run: adb logcat -d -s AppFlowTest
       - name: Reports
         if: failure()
         run: |
