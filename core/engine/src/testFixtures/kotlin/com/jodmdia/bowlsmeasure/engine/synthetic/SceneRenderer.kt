@@ -97,7 +97,11 @@ class TrueScene(
 object SceneRenderer {
 
     /** @param fullFrame false skips pixels far from every ball, which is faster and enough for the edge fit. */
-    fun render(s: TrueScene, fullFrame: Boolean = true): PixelPlanes {
+    fun render(s: TrueScene, fullFrame: Boolean = true): PixelPlanes =
+        PixelPlanes.fromArgb(renderArgb(s, fullFrame), s.camera.width, s.camera.height)
+
+    /** The same picture as packed pixels without alpha. */
+    fun renderArgb(s: TrueScene, fullFrame: Boolean = true): IntArray {
         val w = s.camera.width
         val h = s.camera.height
         val red = FloatArray(w * h)
@@ -156,7 +160,7 @@ object SceneRenderer {
             val b = quantize(blue[i] + NOISE[n++ and NOISE.lastIndex] * s.noise)
             argb[i] = (r shl 16) or (g shl 8) or b
         }
-        return PixelPlanes.fromArgb(argb, w, h)
+        return argb
     }
 
     private const val SUB = 4

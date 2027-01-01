@@ -162,9 +162,10 @@ private fun Content(ui: MeasureUi.Ready, onRetake: () -> Unit, actions: MeasureA
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) { Panel(ui, onRetake, actions) }
             }
         } else {
+            val panelHeight = maxHeight * 0.52f
             Column(Modifier.fillMaxSize()) {
                 Photo(ui, actions, Modifier.fillMaxWidth().weight(1f))
-                Column(Modifier.fillMaxWidth().heightIn(max = maxHeight * 0.52f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) { Panel(ui, onRetake, actions) }
+                Column(Modifier.fillMaxWidth().heightIn(max = panelHeight).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) { Panel(ui, onRetake, actions) }
             }
         }
     }

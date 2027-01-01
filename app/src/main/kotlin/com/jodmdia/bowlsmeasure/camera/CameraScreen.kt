@@ -58,7 +58,6 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -241,13 +240,3 @@ fun LevelBubble(gravity: Vec3?, level: Boolean, modifier: Modifier = Modifier) {
         drawCircle(if (level) signal else Color.White, r * 0.14f, center + at)
     }
 }
-
-@Preview(widthDp = 390, heightDp = 800)
-@Composable
-private fun CameraPreview() = BowlsTheme(dark = false) {
-    CameraScreen(CameraUi(gravity = Vec3(0.02, -0.03, 0.999)), {}, {}, {}, { Box(it.background(Color(0xFF3E6B35))) })
-}
-
-@Preview(widthDp = 390, heightDp = 800)
-@Composable
-private fun PermissionPreview() = BowlsTheme(dark = false) { PermissionScreen(false, {}, {}) }

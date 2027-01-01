@@ -1,0 +1,30 @@
+# Draws the screen pictures again and commits them to the branch. Runs when a commit message has [shots].
+name: shots
+on:
+  workflow_dispatch:
+  push:
+permissions:
+  contents: write
+concurrency:
+  group: shots-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[shots]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - run: ./gradlew :app:recordRoborazziDebug --tests '*ScreenshotTest*' --console=plain --continue
+      - name: Commit pictures and the Room schema
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A app/src/test/screenshots core/data/schemas
+          git diff --cached --quiet && exit 0
+          git commit -m "Record screen pictures"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

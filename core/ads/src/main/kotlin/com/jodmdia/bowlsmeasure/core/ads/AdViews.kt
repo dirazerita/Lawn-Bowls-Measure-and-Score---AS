@@ -69,6 +69,8 @@ fun AdBanner(placement: AdPlacement, modifier: Modifier = Modifier, visible: Boo
     val area = stringResource(R.string.ads_area)
     BoxWithConstraints(modifier.fillMaxWidth().padding(top = AdPolicy.BANNER_GAP_DP.dp).semantics { contentDescription = area }) {
         val width = maxWidth.value.toInt()
+        // The newer "large" size may take a fifth of the screen, which is too much beside a scorecard.
+        @Suppress("DEPRECATION")
         val size = remember(width) { AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, width) }
         Box(Modifier.fillMaxWidth().height(size.height.coerceAtLeast(50).dp), contentAlignment = Alignment.Center) {
             if (state.ready) {

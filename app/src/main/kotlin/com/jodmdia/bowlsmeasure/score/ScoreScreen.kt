@@ -260,8 +260,9 @@ private fun Card(card: Scorecard, outdoor: Boolean, onEdit: (Long) -> Unit, onMa
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth > maxHeight && maxWidth >= 600.dp
         if (wide) {
+            val plate = (maxHeight * 0.62f).coerceIn(110.dp, 380.dp)
             Row(Modifier.fillMaxSize()) {
-                Column(Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 8.dp)) { Board(card, outdoor, onMat, (maxHeight * 0.62f).coerceIn(110.dp, 380.dp)) }
+                Column(Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 8.dp)) { Board(card, outdoor, onMat, plate) }
                 LazyColumn(Modifier.weight(1f).fillMaxHeight().padding(start = 8.dp, end = 16.dp)) { endTable(card, onEdit) }
             }
         } else {

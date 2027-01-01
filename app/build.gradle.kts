@@ -72,6 +72,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Unit tests merge the manifest too, and onVariants below does not reach them.
+            manifestPlaceholders["admobAppId"] = SampleAds.APP
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -192,12 +196,16 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
     baselineProfile(project(":baselineprofile"))
 
+    testImplementation(testFixtures(project(":core:engine")))
+    testImplementation(platform(libs.compose.bom))
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.androidx.room.runtime)
+    testImplementation(libs.androidx.datastore.preferences)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
 
