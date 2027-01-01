@@ -52,8 +52,8 @@ interface AdsManager {
 
     fun showPrivacyOptions(activity: Activity, onClosed: (error: Boolean) -> Unit)
 
-    /** Shows an interstitial if the policy allows it and one is loaded. Never waits. */
-    fun showInterstitial(activity: Activity, moment: AdMoment, placement: AdPlacement)
+    /** Shows an interstitial if the policy allows it and one is loaded. Never waits. @return true when one was shown */
+    fun showInterstitial(activity: Activity, moment: AdMoment, placement: AdPlacement): Boolean
 
     suspend fun showRewarded(activity: Activity, placement: AdPlacement): RewardResult
 }
@@ -64,7 +64,7 @@ class NoOpAdsManager : AdsManager {
     override val policy = AdPolicy { 0L }
     override fun start(activity: Activity, launchNumber: Int, coreActionsEver: Int) = Unit
     override fun showPrivacyOptions(activity: Activity, onClosed: (error: Boolean) -> Unit) = onClosed(false)
-    override fun showInterstitial(activity: Activity, moment: AdMoment, placement: AdPlacement) = Unit
+    override fun showInterstitial(activity: Activity, moment: AdMoment, placement: AdPlacement) = false
     override suspend fun showRewarded(activity: Activity, placement: AdPlacement) = RewardResult.UNAVAILABLE
 }
 

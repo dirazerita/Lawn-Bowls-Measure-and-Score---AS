@@ -114,15 +114,15 @@ class AdMobManager(
         )
     }
 
-    override fun showInterstitial(activity: Activity, moment: AdMoment, placement: AdPlacement) {
+    override fun showInterstitial(activity: Activity, moment: AdMoment, placement: AdPlacement): Boolean {
         policy.interstitialBlock(moment)?.let {
             events.onBlocked(AdFormat.INTERSTITIAL, placement, it)
-            return
+            return false
         }
         val ad = interstitial
         if (ad == null || activity.isFinishing) {
             loadInterstitial()
-            return
+            return false
         }
         interstitial = null
         ad.adEventCallback = object : InterstitialAdEventCallback {
@@ -135,6 +135,7 @@ class AdMobManager(
         }
         policy.onFullScreenShown(AdFormat.INTERSTITIAL)
         ad.show(activity)
+        return true
     }
 
     private fun loadRewarded() {

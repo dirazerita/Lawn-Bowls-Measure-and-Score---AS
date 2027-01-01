@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="board_green">#0B3A2A</color>
+
+    <style name="Theme.Bowls" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/board_green</item>
+    </style>
+
+    <style name="Theme.Bowls.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/board_green</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Bowls</item>
+    </style>
+</resources>

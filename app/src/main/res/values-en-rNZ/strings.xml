@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- New Zealand: only the words that differ from British English. -->
+<resources>
+    <string name="setup_competition_example">Interclub</string>
+    <string name="jack_grass">Natural green</string>
+    <string name="jack_synthetic">Artificial or indoor</string>
+    <string name="jack_crown">Crown green (British)</string>
+    <string name="set_jack_detail">The app uses the jack, or kitty, as its ruler, so its size matters. If you can measure your club’s jack with callipers, enter that.</string>
+    <string name="open_detail">You finish the match yourself. Good for roll-ups and timed games.</string>
+    <string-array name="glossary_words">
+        <item>Jack</item>
+        <item>Bowl</item>
+        <item>Head</item>
+        <item>Shot</item>
+        <item>End</item>
+        <item>Mat</item>
+        <item>Toucher</item>
+        <item>Dead end</item>
+        <item>Rink</item>
+        <item>Skip</item>
+        <item>Kitty</item>
+        <item>Natural green</item>
+    </string-array>
+    <string-array name="glossary_meanings">
+        <item>The small white or yellow ball that everyone plays towards. Many clubs call it the kitty.</item>
+        <item>The large ball that is weighted to curve.</item>
+        <item>The jack and all the bowls that have come to rest around it.</item>
+        <item>The bowl closest to the jack. Each bowl closer than the other side’s best one scores one shot.</item>
+        <item>One turn of play in one direction, until all bowls have been played.</item>
+        <item>Where a player stands to bowl. The side with the mat plays first.</item>
+        <item>A bowl that touched the jack on its way. It is marked with chalk and stays alive in the ditch.</item>
+        <item>An end that is replayed, usually because the jack left the rink.</item>
+        <item>The strip of the green for one match.</item>
+        <item>The captain of a team, who plays last and directs the head.</item>
+        <item>Another word for the jack.</item>
+        <item>In New Zealand often cotula or starweed and not grass.</item>
+    </string-array>
+</resources>

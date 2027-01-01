@@ -1,4 +1,381 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- British English. It is the base for every region. The other folders hold only the words that differ there. -->
 <resources>
     <string name="app_name">Bowls Measure</string>
+    <string name="home_line">See which bowl is closest to the jack, and keep the card.</string>
+    <string name="measure">Measure</string>
+    <string name="measure_line">One photo from above</string>
+    <string name="new_match">New match</string>
+    <string name="new_match_line">Full scorecard, every format</string>
+    <string name="running_match">Match in play</string>
+    <string name="continue_match">Continue</string>
+    <string name="past_matches">Past matches</string>
+    <string name="players">Players</string>
+    <string name="guide">Guide</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="more">More</string>
+    <string name="share">Share</string>
+    <string name="fewer">Fewer</string>
+    <string name="more_of">More</string>
+    <string name="camera_title">Measure</string>
+    <string name="camera_why_title">The camera sees the head from above</string>
+    <string name="camera_why">The app needs the camera to take one photo of the jack and the bowls. The photo stays on this phone, never goes into your gallery by itself, and is deleted when you close the result.</string>
+    <string name="camera_blocked">Camera access is switched off for this app. You can switch it on in the phone settings, under Permissions.</string>
+    <string name="camera_allow">Allow the camera</string>
+    <string name="camera_open_settings">Open phone settings</string>
+    <string name="camera_without">Not now, use the scorecard only</string>
+    <string name="camera_hint">Hold the phone flat above the jack, at chest height</string>
+    <string name="camera_level">Level. Take the photo.</string>
+    <string name="camera_tilt">Tilt the phone until the bubble is in the ring</string>
+    <string name="camera_shoot">Take the photo</string>
+    <string name="camera_none">The camera cannot be opened. Close other camera apps and try again. The scorecard works without it.</string>
+    <string name="camera_no_level">This device has no tilt sensor, so the app cannot measure with it. The scorecard works as normal.</string>
+    <string name="camera_moved">The phone moved. Hold it still and take the photo again.</string>
+    <string name="camera_failed">The photo did not work. Please try again.</string>
+    <string name="measure_mark">Mark the head</string>
+    <string name="measure_result">Result</string>
+    <string name="measure_retake">Take a new photo</string>
+    <string name="measure_gone_title">This photo is gone</string>
+    <string name="measure_gone">Photos for measuring are kept only for a short time. Take a new one to measure again.</string>
+    <string name="step_searching">Looking for the jack and the bowls</string>
+    <string name="step_jack">Tap the jack</string>
+    <string name="step_jack_detail">The app pulls a circle onto its edge.</string>
+    <string name="step_jack_missing">The app could not find the jack by itself. Tap it on the photo.</string>
+    <string name="step_check">Check every circle</string>
+    <string name="step_check_detail">Each ball needs a circle on its edge. Tap a missing bowl to add it. Tap a circle to correct it.</string>
+    <string name="step_bowls">Tap each bowl</string>
+    <string name="step_bowls_detail">Pinch to zoom in. Tap a circle to correct it.</string>
+    <string name="circles_right">The circles are right</string>
+    <string name="show_result">Show the result</string>
+    <string name="clear_marks">Start again</string>
+    <string name="adjust_jack">Jack</string>
+    <string name="adjust_bowl">Bowl</string>
+    <string name="adjust_detail">Drag the circle on the photo, or use the keys. The round glass shows the edge.</string>
+    <string name="smaller">Smaller circle</string>
+    <string name="larger">Larger circle</string>
+    <string name="move_left">Move left</string>
+    <string name="move_right">Move right</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="snap_edge">Pull onto the edge</string>
+    <string name="remove_mark">Remove this circle</string>
+    <string name="mark_jack">Jack</string>
+    <string name="mark_no_side">no team yet</string>
+    <string name="mark_bowl">Bowl, %1$s</string>
+    <string name="mark_bowl_ranked">Number %1$d, %2$s, %3$s from the jack</string>
+    <string name="too_close_title">Too close to call</string>
+    <string name="closest_side">%1$s is closest</string>
+    <string name="closest_bowl">Number 1 is closest</string>
+    <string name="gap_to_jack">%1$s from the jack</string>
+    <string name="range">%1$s to %2$s</string>
+    <string name="may_be_closest">May be the closest</string>
+    <string name="range_note">The smaller figures are the range in which the true gap lies 95 times out of 100, according to our tests on computer-made photos.</string>
+    <string name="assign_hint">Choose a team for every bowl to count the shots.</string>
+    <string name="shots_unsure">The shot count is not certain. Measure the close bowls by hand.</string>
+    <string name="shots_unsure_range">%1$s may hold %2$d to %3$d shots. Measure the close bowls by hand.</string>
+    <string name="measured_by_hand">Enter the end myself</string>
+    <string name="save_picture">Save the picture</string>
+    <string name="share_picture">Share the picture</string>
+    <string name="share_head">Share the head</string>
+    <string name="photo_note">The photo is deleted when you leave this page, unless you save it.</string>
+    <string name="warn_low">The phone was lower than the tested height of 1.2 to 1.6 metres. The result is less certain.</string>
+    <string name="warn_high">The phone was higher than the tested height of 1.2 to 1.6 metres. The result is less certain.</string>
+    <string name="warn_size">The bowls look too large or too small for real bowls. Check the jack circle and the jack type in Settings.</string>
+    <string name="warn_size_set">A bowl does not match the size that you set for its team. Check its circle and the size.</string>
+    <string name="warn_hand">Some circles were placed by hand. Check them with the round glass.</string>
+    <string name="length_mm">%1$s mm</string>
+    <string name="length_cm">%1$s cm</string>
+    <string name="length_in">%1$s in</string>
+    <string name="team_one">Team 1</string>
+    <string name="team_two">Team 2</string>
+    <string name="team_of">%1$s’s team</string>
+    <string name="colour_blue">Blue</string>
+    <string name="colour_red">Red</string>
+    <string name="colour_yellow">Yellow</string>
+    <string name="colour_green">Green</string>
+    <string name="colour_white">White</string>
+    <string name="colour_black">Black</string>
+    <string name="colour_orange">Orange</string>
+    <string name="colour_purple">Purple</string>
+    <string name="discipline_singles">Singles</string>
+    <string name="discipline_pairs">Pairs</string>
+    <string name="discipline_triples">Triples</string>
+    <string name="discipline_fours">Fours</string>
+    <string name="discipline_free">Free</string>
+    <string name="format_line">%1$s, %2$s</string>
+    <string name="format_shots_up">first to %1$d</string>
+    <string name="format_sets">%1$d sets of %2$d ends</string>
+    <string name="format_open">no limit</string>
+    <string name="scorecard">Scorecard</string>
+    <string name="add_for">%1$s</string>
+    <string name="outdoor_on">Turn outdoor mode on</string>
+    <string name="outdoor_off">Turn outdoor mode off</string>
+    <string name="edit_match">Edit match</string>
+    <string name="share_card">Share scorecard</string>
+    <string name="finish_match">Finish now</string>
+    <string name="finish_detail">The score as it stands becomes the result. You can open the match again later.</string>
+    <string name="finish_yes">Finish</string>
+    <string name="reopen_match">Play on</string>
+    <string name="delete_match">Delete match</string>
+    <string name="match_gone_title">This match was deleted</string>
+    <string name="match_gone">It is no longer on the list of past matches.</string>
+    <string name="save_close">Save and close</string>
+    <string name="result_won">%1$s won %2$s to %3$s</string>
+    <string name="result_drawn">Drawn, %1$s all</string>
+    <string name="in_play">In play</string>
+    <string name="sets_won">Sets %1$s</string>
+    <string name="has_mat">Has the mat</string>
+    <string name="give_mat">Give mat</string>
+    <string name="has_mat_side">%1$s has the mat and plays first</string>
+    <string name="give_mat_side">Give the mat to %1$s</string>
+    <string name="now_end">End %1$d</string>
+    <string name="now_set_end">Set %1$d, end %2$d</string>
+    <string name="now_last_end">End %1$d, the last end</string>
+    <string name="now_tie_break">Tie-break, end %1$d</string>
+    <string name="extra_end">Extra end. Toss for the mat.</string>
+    <string name="last_end_tied">Last end: no score</string>
+    <string name="no_ends">No ends yet. When an end is over, tap the team that scored.</string>
+    <string name="col_end">End</string>
+    <string name="col_shots">Shots</string>
+    <string name="col_total">Total</string>
+    <string name="set_number">Set %1$d</string>
+    <string name="tie_break">Tie-break</string>
+    <string name="extra_short">Extra</string>
+    <string name="after_result">Played after the result, so it does not count</string>
+    <string name="edit_end">Change this end</string>
+    <string name="row_scored">End %1$d, %2$s scored %3$d. %4$s %5$d, %6$s %7$d</string>
+    <string name="row_tied">End %1$d, no score</string>
+    <string name="row_dead">End %1$d, dead end, replayed</string>
+    <string name="note_end_added">End saved</string>
+    <string name="note_end_changed">End changed</string>
+    <string name="note_end_deleted">End deleted</string>
+    <string name="note_match_deleted">Match deleted</string>
+    <string name="note_not_saved">That was not saved. Please check the card.</string>
+    <string name="end_title">End %1$d</string>
+    <string name="end_how_many">How many shots for %1$s?</string>
+    <string name="measure_this_head">Measure this head</string>
+    <string name="end_tied">Nobody scored</string>
+    <string name="end_dead">Dead end, play it again</string>
+    <string name="end_edit_title">Change end %1$d</string>
+    <string name="end_scored">Scored</string>
+    <string name="end_tied_short">No score</string>
+    <string name="end_dead_short">Dead end</string>
+    <string name="end_winner">Who scored?</string>
+    <string name="end_shots">Shots</string>
+    <string name="end_mat">Who played first?</string>
+    <string name="end_note">Note</string>
+    <string name="end_delete">Delete this end</string>
+    <string name="share_image">Share as a picture</string>
+    <string name="share_pdf">Share as a PDF</string>
+    <string name="club_pdf_title">PDF in club colours</string>
+    <string name="club_pdf_detail">Your club’s name, logo and colours at the top of the card. Watch one video ad to make this PDF.</string>
+    <string name="club_pdf_setup">First add your club’s name or logo in Settings. Then watch one video ad to make this PDF.</string>
+    <string name="club_pdf_button">Watch an ad and make the club PDF</string>
+    <string name="club_pdf_closed">The ad was closed early, so there is no club PDF this time. The plain PDF is always free.</string>
+    <string name="club_pdf_none">No ad is available now, so the club PDF has to wait. The plain PDF is always free.</string>
+    <string name="page_of">Page %1$d of %2$d</string>
+    <string name="made_with">Made with %1$s</string>
+    <string name="rink_n">Rink %1$s</string>
+    <string name="setup_game">Game</string>
+    <string name="setup_rule">How it is won</string>
+    <string name="setup_first">Who plays first?</string>
+    <string name="setup_first_later">Decide later</string>
+    <string name="setup_details">Details</string>
+    <string name="setup_date">Date</string>
+    <string name="setup_competition">Competition</string>
+    <string name="setup_competition_example">Club championship</string>
+    <string name="setup_venue">Club or green</string>
+    <string name="setup_rink">Rink</string>
+    <string name="start_match">Start match</string>
+    <string name="bowls_each">Bowls each</string>
+    <string name="rule_shots">Shots up</string>
+    <string name="rule_ends">Ends</string>
+    <string name="rule_sets">Sets</string>
+    <string name="rule_open">No limit</string>
+    <string name="shots_to_win">Shots to win</string>
+    <string name="number_of_ends">Number of ends</string>
+    <string name="extra_end_if_level">Extra end if level</string>
+    <string name="number_of_sets">Number of sets</string>
+    <string name="ends_per_set">Ends in a set</string>
+    <string name="tie_break_ends">Ends in the tie-break</string>
+    <string name="open_detail">You finish the match yourself. Good for roll-ups and timed games.</string>
+    <string name="team_name">Team name</string>
+    <string name="team_colour">Bowl sticker colour</string>
+    <string name="player_name">Player</string>
+    <string name="player_n">Player %1$d</string>
+    <string name="pick_player">Choose a saved player</string>
+    <string name="add_player">Add player</string>
+    <string name="bowl_size">Bowl size</string>
+    <string name="bowl_size_n">Size %1$s (%2$s mm)</string>
+    <string name="bowl_size_photo">From the photo</string>
+    <string name="search_matches">Search names, clubs, competitions</string>
+    <string name="clear_search">Clear search</string>
+    <string name="history_empty_title">No matches yet</string>
+    <string name="history_empty">Every match you start is kept here, with all its ends.</string>
+    <string name="search_none_title">Nothing found</string>
+    <string name="search_none">Try a shorter name, or part of the club or the competition.</string>
+    <string name="winner">Winner</string>
+    <string name="new_player">New player</string>
+    <string name="players_empty_title">No players yet</string>
+    <string name="players_empty">Names from your matches are added by themselves. You can also add them here.</string>
+    <string name="no_matches_yet">No finished matches</string>
+    <string name="player_exists">%1$s is already on the list</string>
+    <string name="player_deleted">Player deleted</string>
+    <string name="player_details">Details</string>
+    <string name="rename_note">Past matches keep the old name.</string>
+    <string name="name_taken">Another player has this name</string>
+    <string name="delete_player">Delete player</string>
+    <string name="statistics">Statistics</string>
+    <string name="stats_none">Statistics appear after the first finished match.</string>
+    <string name="stat_played">Played</string>
+    <string name="stat_won">Won</string>
+    <string name="stat_drawn">Drawn</string>
+    <string name="stat_lost">Lost</string>
+    <string name="stat_for">Shots for</string>
+    <string name="stat_against">Shots against</string>
+    <string name="stat_ends">Ends won</string>
+    <string name="stat_best">Best end</string>
+    <string name="set_measuring">Measuring</string>
+    <string name="set_jack">Jack</string>
+    <string name="set_jack_detail">The app uses the jack as its ruler, so its size matters. If you can measure your club’s jack with callipers, enter that.</string>
+    <string name="jack_grass">Grass green</string>
+    <string name="jack_synthetic">Synthetic or indoor</string>
+    <string name="jack_crown">Crown green</string>
+    <string name="jack_measured">I measured it</string>
+    <string name="jack_diameter">Jack diameter in mm</string>
+    <string name="jack_diameter_range">From %1$d to %2$d mm</string>
+    <string name="set_unit">Show distances in</string>
+    <string name="unit_mm">Millimetres</string>
+    <string name="unit_cm">Centimetres</string>
+    <string name="unit_in">Inches</string>
+    <string name="set_auto">Find the balls for me</string>
+    <string name="set_auto_detail">The app suggests circles and you check them.</string>
+    <string name="set_look">Look</string>
+    <string name="outdoor_mode">Outdoor mode</string>
+    <string name="outdoor_detail">Black on white, larger numbers, and the screen stays on during a match.</string>
+    <string name="set_theme">Colours</string>
+    <string name="theme_system">Same as phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="set_club">Club</string>
+    <string name="set_club_detail">For the PDF in club colours.</string>
+    <string name="club_name">Club name</string>
+    <string name="club_colour">Main colour</string>
+    <string name="club_accent">Second colour</string>
+    <string name="club_logo">Club logo</string>
+    <string name="add_logo">Add a logo</string>
+    <string name="change_logo">Change the logo</string>
+    <string name="remove_logo">Remove the logo</string>
+    <string name="logo_failed">This picture cannot be used. Please choose another.</string>
+    <string name="set_about">About</string>
+    <string name="privacy_options">Privacy options</string>
+    <string name="privacy_options_detail">Change your choice about ads and data</string>
+    <string name="privacy_failed">The form could not be opened. Check your connection and try again.</string>
+    <string name="about_text">This app helps friends settle a head. It is not an official measure for competitions. In a competition, ask the umpire or marker.</string>
+    <string name="about_fonts">Fonts: Barlow and Barlow Condensed, SIL Open Font License 1.1.</string>
+    <string name="version">Version %1$s</string>
+    <string name="guide_hold">How to hold the phone</string>
+    <string name="guide_picture">A phone held flat above the jack, at 1.2 to 1.6 metres, with the bowls in view</string>
+    <string name="guide_mark">Marking the head</string>
+    <string name="guide_real">When to use a real measure</string>
+    <string name="guide_accuracy">How exact it is</string>
+    <string name="guide_score">Keeping the card</string>
+    <string name="glossary">Bowls words</string>
+    <string name="welcome_title">Which green do you play on?</string>
+    <string name="welcome_text">The app measures with the jack as its ruler. Jacks differ a little between greens, so please choose yours.</string>
+    <string name="welcome_honest">No account, no sign-up. When two bowls are too close for a photo, the app says so and you use a real measure.</string>
+    <string name="welcome_start">Start</string>
+    <plurals name="bowls_marked">
+        <item quantity="one">%1$d bowl marked</item>
+        <item quantity="other">%1$d bowls marked</item>
+    </plurals>
+    <plurals name="format_ends">
+        <item quantity="one">%1$d end</item>
+        <item quantity="other">%1$d ends</item>
+    </plurals>
+    <plurals name="holds_shots">
+        <item quantity="one">%1$s holds %2$d shot</item>
+        <item quantity="other">%1$s holds %2$d shots</item>
+    </plurals>
+    <plurals name="last_end">
+        <item quantity="one">Last end: %1$s %2$d shot</item>
+        <item quantity="other">Last end: %1$s %2$d shots</item>
+    </plurals>
+    <plurals name="played_won">
+        <item quantity="one">%1$d match, %2$d won</item>
+        <item quantity="other">%1$d matches, %2$d won</item>
+    </plurals>
+    <plurals name="send_shots">
+        <item quantity="one">Send %1$d shot to the card</item>
+        <item quantity="other">Send %1$d shots to the card</item>
+    </plurals>
+    <plurals name="shots">
+        <item quantity="one">%1$d shot</item>
+        <item quantity="other">%1$d shots</item>
+    </plurals>
+    <plurals name="side_shots">
+        <item quantity="one">%1$s, %2$d shot</item>
+        <item quantity="other">%1$s, %2$d shots</item>
+    </plurals>
+    <plurals name="too_close_detail">
+        <item quantity="one">This bowl is very close. Use a string or tape measure.</item>
+        <item quantity="other">These %1$d bowls are nearly level. A photo cannot separate them for certain. Use a string or tape measure.</item>
+    </plurals>
+    <string-array name="guide_hold_steps">
+        <item>Stand over the jack with your feet outside the head. Do not touch any bowl.</item>
+        <item>Hold the phone flat at chest height, about 1.2 to 1.6 metres above the green. Lower is not better.</item>
+        <item>Keep the jack near the middle and every bowl that matters inside the picture.</item>
+        <item>Move until the bubble sits in the ring, then take the photo.</item>
+        <item>If you can, keep your own shadow off the jack.</item>
+    </string-array>
+    <string-array name="guide_mark_text">
+        <item>The app suggests a circle for each ball. Check them all: a circle must sit on the outer edge, not on a ring or a shadow.</item>
+        <item>Tap a circle to choose it. The round glass shows it enlarged. Drag it, or use the keys for small steps.</item>
+        <item>Choose a team for each bowl and the app counts the shots. Send the number to the card with one tap.</item>
+    </string-array>
+    <string-array name="guide_real_text">
+        <item>When the app says “Too close to call”, measure by hand. It says so whenever it is less than 95% sure which bowl is closer.</item>
+        <item>Also measure by hand when a bowl leans on another, when a bowl or the jack is in the ditch, when a ball is half hidden, or when a competition is at stake.</item>
+        <item>This app is not an official measure. In a competition the marker or umpire decides.</item>
+    </string-array>
+    <string-array name="guide_accuracy_text">
+        <item>We tested the measuring with 300 computer-made photos from 1.2 to 1.6 metres, with up to 5 degrees of tilt. Half of the gaps were within 1.5 mm of the truth, and 95 out of 100 within 6.5 mm.</item>
+        <item>Real greens are harder than a computer picture. Long grass, glare and a worn jack all add error. Try the app beside your own tape first.</item>
+    </string-array>
+    <string-array name="guide_score_text">
+        <item>When an end is over, tap the team that scored and the number of shots. Tap any line on the card to change or delete it. Undo brings it back.</item>
+        <item>The board shows who has the mat. The winner of the last scoring end plays first. After a toss, tap “Give mat”.</item>
+        <item>A dead end is replayed and does not count. An end without a score does count.</item>
+    </string-array>
+    <string-array name="glossary_words">
+        <item>Jack</item>
+        <item>Bowl</item>
+        <item>Head</item>
+        <item>Shot</item>
+        <item>End</item>
+        <item>Mat</item>
+        <item>Toucher</item>
+        <item>Dead end</item>
+        <item>Rink</item>
+        <item>Skip</item>
+    </string-array>
+    <string-array name="glossary_meanings">
+        <item>The small white or yellow ball that everyone plays towards.</item>
+        <item>The large ball that is weighted to curve. Many players still say “wood”.</item>
+        <item>The jack and all the bowls that have come to rest around it.</item>
+        <item>The bowl closest to the jack. Each bowl closer than the other side’s best one scores one shot.</item>
+        <item>One turn of play in one direction, until all bowls have been played.</item>
+        <item>Where a player stands to bowl. The side with the mat plays first.</item>
+        <item>A bowl that touched the jack on its way. It is marked with chalk and stays alive in the ditch.</item>
+        <item>An end that is replayed, usually because the jack left the rink.</item>
+        <item>The strip of the green for one match. Also a word for a team of four.</item>
+        <item>The captain of a team, who plays last and directs the head.</item>
+    </string-array>
 </resources>
