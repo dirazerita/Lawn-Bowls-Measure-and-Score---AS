@@ -168,7 +168,7 @@ fun CameraScreen(ui: CameraUi, onShoot: () -> Unit, onBack: () -> Unit, onGuide:
                 OverlayIcon(UiR.drawable.ic_guide, stringResource(R.string.guide), onGuide)
             }
             Spacer(Modifier.weight(1f))
-            LevelBubble(ui.gravity, ui.level, Modifier.size(150.dp))
+            LevelBubble(ui.gravity, ui.level, ui.ready, Modifier.size(150.dp))
             Spacer(Modifier.weight(1f))
             val go = ui.ready && ui.level && ui.problem == null
             val status = when (ui.problem) {
@@ -218,9 +218,10 @@ private fun Shutter(enabled: Boolean, busy: Boolean, onClick: () -> Unit) {
 
 /** A spirit level. The bubble floats to the high side, and the ring is the limit of 5 degrees. */
 @Composable
-fun LevelBubble(gravity: Vec3?, level: Boolean, modifier: Modifier = Modifier) {
+fun LevelBubble(gravity: Vec3?, level: Boolean, ready: Boolean, modifier: Modifier = Modifier) {
     val signal = BowlsTheme.board.signal
-    val text = stringResource(if (level) R.string.camera_level else R.string.camera_tilt)
+    // A screen reader must not ask for the photo before the shutter works.
+    val text = stringResource(if (!level) R.string.camera_tilt else if (ready) R.string.camera_level else R.string.camera_starting)
     Canvas(modifier.semantics { contentDescription = text }) {
         val r = size.minDimension / 2
         val limit = r * 0.62f

@@ -41,7 +41,7 @@ def texts(root):
 def look(root, name, key=True):
     """The node to tap: a clickable one that is, or holds, something that starts with the name."""
     for n in root.iter("node"):
-        if key and n.get("clickable") != "true":
+        if key and (n.get("clickable") != "true" or n.get("enabled") == "false"):
             continue
         group = n.iter("node") if key else [n]
         if any(t.startswith(name) for m in group for t in label(m)):
