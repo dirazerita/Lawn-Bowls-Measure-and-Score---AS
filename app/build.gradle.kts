@@ -82,6 +82,19 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (storeFilePath.isNotEmpty()) signingConfig = signingConfigs.getByName("release")
         }
+        // To try the app on a phone before the owner has ad IDs and an upload key: the shrunk release code with
+        // Google's test ads. Its own application ID lets it stand beside the version from Google Play.
+        create("trial") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            applicationIdSuffix = ".trial"
+            versionNameSuffix = "-trial.1"
+            signingConfig = signingConfigs.getByName(if (storeFilePath.isNotEmpty()) "release" else "debug")
+        }
+    }
+
+    sourceSets {
+        named("trial") { baselineProfiles.directories.add("src/release/generated/baselineProfiles") }
     }
 
     buildFeatures {
