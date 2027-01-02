@@ -39,7 +39,7 @@ gradlew :app:generateReleaseBaselineProfile
 gradlew :app:bundleRelease                needs the values in OPEN_IN_ANDROID_STUDIO.md
 ```
 
-CI (`.github/workflows`): `build` runs on every push. `shots` runs when the commit message has `[shots]` and commits new pictures. `device` runs the emulator tests on `[device]`, and the process-death test and baseline profile on `[profile]`, and commits the profile. `versions` and `api` print Maven versions, library APIs and licences.
+CI (`.github/workflows`): `build` runs on every push. `shots` runs when the commit message has `[shots]` and commits new pictures. `device` runs the emulator tests on `[device]`, and the process-death test and baseline profile on `[profile]`, and commits the profile. `trial` builds the trial APK and uses it on emulators on `[trial]`; `[trial publish]` also makes the GitHub release from `release/trial-notes.md` and checks the download. Raise `versionNameSuffix` of build type `trial` first. `versions` and `api` print Maven versions, library APIs and licences.
 
 ## Conventions
 

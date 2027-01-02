@@ -40,6 +40,15 @@ Contents: [Checklist](#checklist) · [Needs owner check](#needs-owner-check) · 
 - [x] `/release` files, `OPEN_IN_ANDROID_STUDIO.md`, `ROADMAP.md`
 - [x] `LICENSES.md`
 
+### Releases
+- [x] `v1.0.0-trial.1`, 2 January 2027, a pre-release for trying the app on a phone: [release page](https://github.com/dirazerita/Lawn-Bowls-Measure-and-Score---AS/releases/tag/v1.0.0-trial.1)
+  - Build type `trial`: the shrunk release code, Google's test ads, app ID `com.jodmdia.bowlsmeasure.trial`, signed with a temporary key that is gone. The next trial build needs an uninstall first. The Play version installs beside it.
+  - `BowlsMeasure-1.0.0-trial.1.apk`, 5,437,911 bytes, and `SHA256SUMS.txt`, built from commit `8281cb5` on GitHub Actions. Before publishing, this file went through a whole match, saving, past matches and a photo on emulators with Android 8 and 16. Afterwards the published file was downloaded without a login: checksum, version and signature fit, and the same steps passed on Android 16, three times.
+  - Google's test ads showed (banner on the scorecard, full screen after the match was saved) on both emulators before publishing. With the downloaded file they showed in one run of three. The cause is not proven. Likely the fresh emulator had no connection yet at the first start.
+  - Known from the code: when consent cannot be checked at the very first start, for example without a connection, the app shows no ads until its next start.
+  - Not tried on a real phone.
+- [ ] Google Play version. It waits for the ad IDs and the upload key, see below.
+
 ## Needs owner check
 
 **Please confirm this one first:** open the folder in Android Studio, wait for sync, press Run. Nobody has opened this project in Android Studio yet. All builds so far ran on GitHub's Linux machines from the command line.
@@ -241,4 +250,5 @@ No alpha, beta or RC version is used. `scripts/google_maven_versions.py` prints 
 - **Ends after the result** stay visible on the card and are marked as not counting.
 - **Plain English folder.** Android gave a British phone the Australian words, because it prefers a related region over the default folder. `values-en` fixes it.
 - **Banner size** uses the anchored adaptive size that Google now marks as old. The new "large" size may take a fifth of the screen, too much beside a scorecard.
+- **Trial build type.** The release build refuses to run without the owner's ad IDs and key, and the debug build is slow and shows developer tools. So phones get `trial`. With release signing values in `local.properties` it is signed with the owner's key, and then later trial builds install over each other.
 - **CI** writes screen pictures, the Room schema and the baseline profile back to the branch.
