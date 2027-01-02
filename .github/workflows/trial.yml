@@ -1,6 +1,6 @@
 # A trial APK for real phones, with Google's test ads and without the owner's keys.
 # A commit message with [trial] builds and tries it on emulators. [trial publish] also makes the GitHub release
-# from release/trial-notes.md and then checks the published files again.
+# from release/trial-notes.md and then checks the published files again. [trial check] only does that last part.
 name: trial
 on:
   push:
@@ -10,7 +10,7 @@ concurrency:
   group: trial-${{ github.ref }}-${{ contains(github.event.head_commit.message, '[trial') }}
 jobs:
   build:
-    if: contains(github.event.head_commit.message, '[trial')
+    if: contains(github.event.head_commit.message, '[trial]') || contains(github.event.head_commit.message, '[trial publish]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
@@ -65,18 +65,18 @@ jobs:
 
   published:
     needs: [build, publish]
+    if: always() && (needs.publish.result == 'success' || contains(github.event.head_commit.message, '[trial check]'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - run: nohup scripts/start_emulator.sh 36 > /tmp/start.log 2>&1 &
       - name: Download as a visitor, without a login
-        env:
-          V: ${{ needs.build.outputs.version }}
         run: |
+          V=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)$(sed -n 's/.*versionNameSuffix = "\(.*\)".*/\1/p' app/build.gradle.kts)
           mkdir dl && cd dl
           for f in "BowlsMeasure-$V.apk" SHA256SUMS.txt; do curl -fsSL --retry 5 --retry-all-errors -O "https://github.com/$GITHUB_REPOSITORY/releases/download/v$V/$f"; done
           sha256sum -c SHA256SUMS.txt | sed 's/^/RESULT checksum /'
       - run: bash scripts/check_trial.sh dl/*.apk
       - run: scripts/wait_emulator.sh
-      - run: python3 scripts/try_apk.py dl/*.apk
+      - run: python3 scripts/try_apk.py dl/*.apk --pictures

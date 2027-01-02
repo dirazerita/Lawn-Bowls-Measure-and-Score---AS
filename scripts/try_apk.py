@@ -87,6 +87,8 @@ if "Success" not in out:
 adb("logcat", "-c")
 info = adb("shell", "dumpsys", "package", APP)
 say("installed on Android API " + adb("shell", "getprop", "ro.build.version.sdk").strip() + ", " + " ".join(re.findall(r"version(?:Name|Code)=\S+", info)[:2]))
+validated = "VALIDATED" in adb("shell", "dumpsys", "connectivity")
+say("the emulator reaches the internet before the first start: " + ("yes" if validated else "no"))
 say("opened: " + " ".join(re.findall(r"(?:Status|TotalTime): \S+", adb("shell", "am", "start", "-W", "-n", f"{APP}/com.jodmdia.bowlsmeasure.MainActivity"))))
 
 tap("Start")
@@ -137,6 +139,8 @@ wait("Mark the head", key=False, seconds=90)
 say("camera: photo taken, the marking page opened")
 picture("marking")
 
+for line in [x for x in adb("logcat", "-d", "-v", "time").splitlines() if re.search(r"AdMobManager|UserMessagingPlatform|I/Ads|W/Ads|E/Ads|GMA", x)][:30]:
+    print("ADLOG", line[:300])
 crash = adb("logcat", "-d", "AndroidRuntime:E", "*:S")
 if f"Process: {APP}" in crash:
     sys.exit("ERROR crash\n" + crash)
