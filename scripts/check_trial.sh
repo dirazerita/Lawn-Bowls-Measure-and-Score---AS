@@ -12,7 +12,8 @@ if "$BT/aapt2" dump badging "$APK" | grep -q debuggable; then echo "ERROR debugg
 d=$(mktemp -d); unzip -q "$APK" -d "$d"
 ls -l "$d/assets/dexopt/baseline.prof"
 echo "RESULT ad units in the code: $(grep -rhaoE "ca-app-pub-[0-9]{16}[/~][0-9]{10}" "$d" | sort -u | tr '\n' ' ')"
-if grep -rhaoE "ca-app-pub-[0-9]{16}" "$d" | grep -v 3940256099942544; then echo "ERROR an ad ID that is not Google's sample"; exit 1; fi
+# The one with only zeros is an example in an error text of the ads library.
+if grep -rhaoE "ca-app-pub-[0-9]{16}" "$d" | grep -vE "3940256099942544|0000000000000000"; then echo "ERROR an ad ID that is not Google's sample"; exit 1; fi
 if find "$d" -name '*.jks' -o -name '*.keystore' -o -name 'local.properties' | grep .; then echo "ERROR a secret file"; exit 1; fi
 for so in $(find "$d" -name '*.so' -path '*64*'); do
   for x in $(readelf -lW "$so" | awk '$1=="LOAD"{print $NF}' | sort -u); do [ $((x)) -ge 16384 ] || { echo "ERROR $so 16 KB"; exit 1; }; done
